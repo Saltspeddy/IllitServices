@@ -1,0 +1,67 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
+
+// Pages for Schedule, Chat and Shop do not exist yet, so those links show a 404 until you build them.
+const LINKS = [
+  { href: "/devices", label: "Devices" },
+  { href: "/schedule", label: "Schedule" },
+  { href: "/chat", label: "Chat" },
+  { href: "/shop", label: "Shop" },
+];
+
+export default function ClientLayout({ children }: { children: ReactNode }) {
+  const pathname = usePathname() ?? "";
+  const isActive = (href: string) => pathname.startsWith(href);
+
+  return (
+    <div className="min-h-screen bg-background text-foreground md:flex">
+      {/* Desktop: sidebar */}
+      <aside className="hidden w-56 shrink-0 border-r border-border bg-surface p-4 md:block">
+        <div className="mb-6 px-3 text-lg font-bold tracking-tight">Illit Services</div>
+        <nav className="flex flex-col gap-1" aria-label="Main">
+          {LINKS.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              aria-current={isActive(l.href) ? "page" : undefined}
+              className={
+                "rounded-lg px-3 py-2.5 text-sm transition-colors " +
+                (isActive(l.href)
+                  ? "bg-accent-soft font-semibold text-foreground"
+                  : "font-medium text-muted hover:text-foreground")
+              }
+            >
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+      </aside>
+
+      {/* The current page */}
+      <div className="min-w-0 flex-1 pb-20 md:pb-0">{children}</div>
+
+      {/* Mobile: bottom tab bar */}
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 flex h-16 border-t border-border bg-surface md:hidden"
+      >
+        {LINKS.map((l) => (
+          <Link
+            key={l.href}
+            href={l.href}
+            aria-current={isActive(l.href) ? "page" : undefined}
+            className={
+              "flex flex-1 items-center justify-center text-xs " +
+              (isActive(l.href) ? "font-semibold text-accent" : "font-medium text-muted")
+            }
+          >
+            {l.label}
+          </Link>
+        ))}
+      </nav>
+    </div>
+  );
+}

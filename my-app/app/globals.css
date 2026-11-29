@@ -14,6 +14,14 @@
   --on-accent: #ffffff; /* text on top of the accent color */
   --in-repair-text: #8A5A00; /*color text for InRepair label*/
   --in-repair-box: #ffe7b3;/*color box for InRepair label*/
+  --received-text: #464c55;
+  --received-box: #eef0f3;
+  --diagnosed-text: #1d4fb8;
+  --diagnosed-box: #e6eefc;
+  --waiting-text: #a33f00;
+  --waiting-box: #ffe6d6;
+  --ready-text: #0f6b3a;
+  --ready-box: #ddf5e6;
 
 }
 
@@ -30,8 +38,16 @@
     --accent-soft: #1b2a4d;
     --grey-tint: #494e58; /* tint behind items (login) and border selection client/engineer */
     --on-accent: #ffffff;
-    --in-repair-text: #8A5A00; /*color text for InRepair label*/
-    --in-repair-box: #ffe7b3;/*color box for InRepair label*/
+    --in-repair-text: #ffd27a;
+    --in-repair-box: #3a2c0a;
+    --received-text: #c3cad6;
+    --received-box: #2a313c;
+    --diagnosed-text: #9db8ff;
+    --diagnosed-box: #1b2a4d;
+    --waiting-text: #ffb68a;
+    --waiting-box: #3d2414;
+    --ready-text: #7fe0a6;
+    --ready-box: #12301f;
     
   }
 }
@@ -50,6 +66,14 @@
   --color-on-accent: var(--on-accent);
   --color-in-repair-text: var(--in-repair-text);
   --color-in-repair-box: var(--in-repair-box);
+  --color-received-text: var(--received-text);
+  --color-received-box: var(--received-box);
+  --color-diagnosed-text: var(--diagnosed-text);
+  --color-diagnosed-box: var(--diagnosed-box);
+  --color-waiting-text: var(--waiting-text);
+  --color-waiting-box: var(--waiting-box);
+  --color-ready-text: var(--ready-text);
+  --color-ready-box: var(--ready-box);
 
   --font-sans: var(--font-inter);
 }
