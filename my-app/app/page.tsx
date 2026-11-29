@@ -1,6 +1,9 @@
 "use client";
 
 import { useState, SyntheticEvent } from "react";
+import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabase";
+import { getHomePath } from "@/lib/home-path";
 
 type Mode = "login" | "signup";
 type Role = "client" | "engineer";
@@ -47,14 +50,56 @@ function Field({ //what does a label of field has
 }
 
 export default function StartPage() {
+  const router = useRouter();
   const [mode, setMode] = useState<Mode>("login");
   const [role, setRole] = useState<Role>("client");
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
+   async function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
-    const data = Object.fromEntries(new FormData(e.currentTarget));
-    // TODO: replace with your auth call, e.g. fetch("/api/auth/login" | "/api/auth/register", ...)
-    console.log(mode, mode === "signup" ? { ...data, role } : data);
+    setError(null);
+    setNotice(null);
+    setLoading(true);
+
+    // read the form before any await (e.currentTarget becomes null afterwards)
+    const data = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+
+    if (mode === "login") {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: data.email,
+        password: data.password,
+      });
+      if (error) {
+        setError(
+          error.message === "Email not confirmed"
+            ? "Please confirm your email first. Check your inbox."
+            : error.message
+        );
+      } else {
+        router.push(await getHomePath());
+      }
+    } else {
+      const { error } = await supabase.auth.signUp({
+        email: data.email,
+        password: data.password,
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          data: {
+            full_name: data.fullName,
+            username: data.username,
+            phone: data.phone,
+            address: data.address,
+            role,
+          },
+        },
+      });
+      if (error) setError(error.message);
+      else setNotice("We sent you a confirmation link. Open it to finish creating your account.");
+    }
+
+    setLoading(false);
   }
 
   return (
@@ -207,12 +252,14 @@ export default function StartPage() {
                   <Field label="Address" id="address" autoComplete="street-address" />
                 </>
               )}
-
+              {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
+              {notice && <p className="text-sm text-foreground" role="status">{notice}</p>}
               <button
                 type="submit"
-                className="mt-2 h-12 rounded-lg bg-accent text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+                disabled={loading}
+                className="mt-2 h-12 rounded-lg bg-accent text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:opacity-60"
               >
-                {mode === "login" ? "Log in" : "Create account"}
+                {loading ? "Please wait..." : mode === "login" ? "Log in" : "Create account"}
               </button>
             </form>
 

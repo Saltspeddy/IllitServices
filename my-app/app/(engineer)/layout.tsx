@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import SignOutButton from "@/components/SignOutButton";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -38,6 +39,9 @@ export default function EngineerLayout({ children }: { children: ReactNode }) {
             </Link>
           ))}
         </nav>
+        <div className="mt-auto pt-4">
+          <SignOutButton />
+        </div>
       </aside>
 
       {/* The current page */}
