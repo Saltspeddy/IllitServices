@@ -1,18 +1,20 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, SyntheticEvent } from "react";
 
 type Mode = "login" | "signup";
 type Role = "client" | "engineer";
 
 const STEPS = ["Received", "Diagnosed", "In repair", "Waiting for parts", "Ready for pickup"];
-const CURRENT_STEP = 2;
+const CURRENT_STEP = 2;  //where we set the example in the beggining graph
 
+
+//code for defining the input text blocks(casetele)
 const inputClass =
-  "h-11 w-full rounded-lg border border-[#D5D9E0] bg-white px-3 text-sm text-[#14181F] " +
-  "placeholder:text-[#7A8391] focus:border-[#2457D6] focus:outline-none focus:ring-2 focus:ring-[#2457D6]/30";
+  "h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground " +
+  "placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30";
 
-function Field({
+function Field({ //what does a label of field has
   label,
   id,
   type = "text",
@@ -26,8 +28,9 @@ function Field({
   placeholder?: string;
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium text-[#14181F]">
+    //label is flexbox container, children verically, an gap between label and field
+    <div className="flex flex-col gap-1.5"> 
+      <label htmlFor={id} className="text-medium font-sm text-foreground">
         {label}
       </label>
       <input
@@ -47,7 +50,7 @@ export default function StartPage() {
   const [mode, setMode] = useState<Mode>("login");
   const [role, setRole] = useState<Role>("client");
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.currentTarget));
     // TODO: replace with your auth call, e.g. fetch("/api/auth/login" | "/api/auth/register", ...)
@@ -55,7 +58,7 @@ export default function StartPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F6F7F9] text-[#14181F]">
+    <main className="min-h-screen bg-background text-foreground">
       <div className="mx-auto grid min-h-screen max-w-6xl items-center gap-12 px-6 py-10 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
         {/* Left: what the product does */}
         <section>
@@ -64,19 +67,19 @@ export default function StartPage() {
           <h1 className="mt-10 max-w-lg text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
             Know exactly where your device is in the repair queue.
           </h1>
-          <p className="mt-5 max-w-md text-base leading-relaxed text-[#4A5361]">
+          <p className="mt-5 max-w-md text-base leading-relaxed text-muted">
             Book a slot, follow every step of the repair, chat with your engineer and pay online
             once your device is ready.
           </p>
 
           {/* Live-looking tracker preview */}
-          <div className="mt-10 max-w-lg rounded-2xl border border-[#E3E6EB] bg-white p-5">
+          <div className="mt-10 max-w-lg rounded-2xl border border-border bg-surface p-5">
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-sm text-[#5B6472]">Repair #1042</div>
+                <div className="text-sm text-muted">Repair</div>
                 <div className="font-semibold">iPhone 11, screen replacement</div>
               </div>
-              <span className="rounded-full bg-[#FFF1D1] px-3 py-1 text-xs font-semibold text-[#8A5A00]">
+              <span className="rounded-full bg-in-repair-box px-3 py-1 text-xs font-semibold text-in-repair-text"> 
                 In repair
               </span>
             </div>
@@ -87,10 +90,10 @@ export default function StartPage() {
                     className={
                       "h-3.5 w-3.5 shrink-0 rounded-full " +
                       (i < CURRENT_STEP
-                        ? "bg-[#2457D6]"
+                        ? "bg-accent"
                         : i === CURRENT_STEP
-                        ? "border-4 border-[#2457D6] bg-white"
-                        : "bg-[#E3E6EB]")
+                        ? "border-4 border-accent bg-surface"
+                        : "bg-border")
                     }
                     aria-current={i === CURRENT_STEP ? "step" : undefined}
                   >
@@ -98,15 +101,15 @@ export default function StartPage() {
                   </span>
                   {i < STEPS.length - 1 && (
                     <span
-                      className={"mx-1 h-0.5 flex-1 " + (i < CURRENT_STEP ? "bg-[#2457D6]" : "bg-[#E3E6EB]")}
+                      className={"mx-1 h-0.5 flex-1 " + (i < CURRENT_STEP ? "bg-accent" : "bg-border")}
                     />
                   )}
                 </li>
               ))}
             </ol>
-            <div className="mt-2 flex justify-between text-xs text-[#5B6472]">
+            <div className="mt-2 flex justify-between text-xs text-muted">
               <span>Received</span>
-              <span className="font-semibold text-[#14181F]">In repair</span>
+              <span className="font-semibold text-foreground">In repair</span>
               <span>Ready</span>
             </div>
           </div>
@@ -114,9 +117,9 @@ export default function StartPage() {
 
         {/* Right: auth card */}
         <section className="w-full max-w-md justify-self-center lg:justify-self-end">
-          <div className="rounded-2xl border border-[#E3E6EB] bg-white p-6 shadow-sm sm:p-8">
+          <div className="rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8">
             {/* Tabs */}
-            <div role="tablist" aria-label="Account" className="grid grid-cols-2 rounded-lg bg-[#EEF0F3] p-1">
+            <div role="tablist" aria-label="Account" className="grid grid-cols-2 rounded-lg bg-grey-tint p-1">
               {(["login", "signup"] as Mode[]).map((m) => (
                 <button
                   key={m}
@@ -125,8 +128,8 @@ export default function StartPage() {
                   aria-selected={mode === m}
                   onClick={() => setMode(m)}
                   className={
-                    "h-10 rounded-md text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2457D6] " +
-                    (mode === m ? "bg-white text-[#14181F] shadow-sm" : "text-[#5B6472] hover:text-[#14181F]")
+                    "h-10 rounded-md text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent " +
+                    (mode === m ? "bg-surface text-foreground shadow-sm" : "text-muted hover:text-foreground")
                   }
                 >
                   {m === "login" ? "Log in" : "Sign up"}
@@ -137,7 +140,7 @@ export default function StartPage() {
             <h2 className="mt-6 text-xl font-bold">
               {mode === "login" ? "Welcome back" : "Create your account"}
             </h2>
-            <p className="mt-1 text-sm text-[#5B6472]">
+            <p className="mt-1 text-sm text-muted">
               {mode === "login"
                 ? "Log in to see your devices and repair queue."
                 : "Choose how you will use the service."}
@@ -156,10 +159,10 @@ export default function StartPage() {
                     <label
                       key={r.value}
                       className={
-                        "cursor-pointer rounded-xl border p-3 transition-colors focus-within:ring-2 focus-within:ring-[#2457D6]/40 " +
+                        "cursor-pointer rounded-xl border p-3 transition-colors focus-within:ring-2 focus-within:ring-accent/40 " +
                         (role === r.value
-                          ? "border-[#2457D6] bg-[#EAF0FD]"
-                          : "border-[#D5D9E0] bg-white hover:border-[#9AA3B2]")
+                          ? "border-accent bg-accent-soft"
+                          : "border-border bg-surface hover:border-grey-tint")
                       }
                     >
                       <input
@@ -171,7 +174,7 @@ export default function StartPage() {
                         className="sr-only"
                       />
                       <div className="text-sm font-semibold">{r.title}</div>
-                      <div className="text-xs text-[#5B6472]">{r.hint}</div>
+                      <div className="text-xs text-muted">{r.hint}</div>
                     </label>
                   ))}
                 </fieldset>
@@ -207,18 +210,18 @@ export default function StartPage() {
 
               <button
                 type="submit"
-                className="mt-2 h-12 rounded-lg bg-[#2457D6] text-sm font-semibold text-white transition-colors hover:bg-[#1D4AB8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2457D6] focus-visible:ring-offset-2"
+                className="mt-2 h-12 rounded-lg bg-accent text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
               >
                 {mode === "login" ? "Log in" : "Create account"}
               </button>
             </form>
 
-            <p className="mt-5 text-center text-sm text-[#5B6472]">
+            <p className="mt-5 text-center text-sm text-muted">
               {mode === "login" ? "New here?" : "Already have an account?"}{" "}
               <button
                 type="button"
                 onClick={() => setMode(mode === "login" ? "signup" : "login")}
-                className="font-semibold text-[#2457D6] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2457D6]"
+                className="font-semibold text-accent underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 {mode === "login" ? "Create an account" : "Log in"}
               </button>
