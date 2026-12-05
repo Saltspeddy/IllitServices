@@ -5,23 +5,22 @@ import SignOutButton from "@/components/SignOutButton";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-// Pages for Schedule, Chat and Shop do not exist yet, so those links show a 404 until you build them.
+// Only /queue exists for now. The other links show a 404 until you build those pages.
 const LINKS = [
-  { href: "/devices", label: "Devices" },
-  { href: "/schedule", label: "Schedule" },
-  { href: "/chat", label: "Chat" },
-  { href: "/shop", label: "Shop" },
+  { href: "/staff/queue", label: "My queue" },
+  { href: "/staff/requests", label: "Incoming requests" },
+  { href: "/staff/messages", label: "Messages" },
+  { href: "/staff/refurbishing", label: "Refurbishing" },
 ];
 
-export default function ClientLayout({ children }: { children: ReactNode }) {
+export default function EngineerLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? "";
   const isActive = (href: string) => pathname.startsWith(href);
 
   return (
     <div className="min-h-screen bg-background text-foreground md:flex">
       {/* Desktop: sidebar */}
-      <aside className="hidden w-56 shrink-0 border-r border-border bg-surface p-4 md:block">
-        <div className="mb-6 px-3 text-lg font-bold tracking-tight">Illit Services</div>
+      <aside className="hidden w-56 shrink-0 flex-col border-r border-border bg-surface p-4 md:flex">        <div className="mb-6 px-3 text-lg font-bold tracking-tight">Illit Services</div>
         <nav className="flex flex-col gap-1" aria-label="Main">
           {LINKS.map((l) => (
             <Link
@@ -43,7 +42,7 @@ export default function ClientLayout({ children }: { children: ReactNode }) {
           <SignOutButton />
         </div>
       </aside>
-      
+
       {/* The current page */}
       <div className="min-w-0 flex-1 pb-20 md:pb-0">{children}</div>
 
@@ -58,7 +57,7 @@ export default function ClientLayout({ children }: { children: ReactNode }) {
             href={l.href}
             aria-current={isActive(l.href) ? "page" : undefined}
             className={
-              "flex flex-1 items-center justify-center text-xs " +
+              "flex flex-1 items-center justify-center px-1 text-center text-xs " +
               (isActive(l.href) ? "font-semibold text-accent" : "font-medium text-muted")
             }
           >

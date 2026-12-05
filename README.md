@@ -13,5 +13,5 @@ activity of the service through statistics.
 ## **How we distributed our work**
 
 Miriam - UI
-Andrada - Functionality + UI
-Dragoș - Backend + Functionality
+Andrada - Backend + UI
+Dragoș - Backend + Database

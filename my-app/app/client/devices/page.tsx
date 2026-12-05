@@ -9,7 +9,7 @@ export default function DevicesPage() {
         <h1 className="text-2xl font-bold">My devices</h1>
         {/* /devices/new is the next page to build: register a device + schedule */}
         <Link
-          href="/devices/new"
+          href="/client/devices/new"
           className="inline-flex h-11 items-center rounded-lg bg-accent px-4 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
         >
           Register new device
@@ -20,7 +20,7 @@ export default function DevicesPage() {
         {DEVICES.map((d) => (
           <li key={d.id}>
             <Link
-              href={`/devices/${d.id}`}
+              href={`/client/devices/${d.id}`}
               className="block rounded-2xl border border-border bg-surface p-4 transition-colors hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <div className="flex items-start justify-between gap-3">

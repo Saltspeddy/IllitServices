@@ -6,7 +6,6 @@ import { supabase } from "@/lib/supabase";
 import { getHomePath } from "@/lib/home-path";
 
 type Mode = "login" | "signup";
-type Role = "client" | "engineer";
 
 const STEPS = ["Received", "Diagnosed", "In repair", "Waiting for parts", "Ready for pickup"];
 const CURRENT_STEP = 2;  //where we set the example in the beggining graph
@@ -52,7 +51,6 @@ function Field({ //what does a label of field has
 export default function StartPage() {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("login");
-  const [role, setRole] = useState<Role>("client");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -91,7 +89,7 @@ export default function StartPage() {
             username: data.username,
             phone: data.phone,
             address: data.address,
-            role,
+            role: "client",
           },
         },
       });
@@ -188,43 +186,10 @@ export default function StartPage() {
             <p className="mt-1 text-sm text-muted">
               {mode === "login"
                 ? "Log in to see your devices and repair queue."
-                : "Choose how you will use the service."}
+                : "Create an account to book and track your repairs."}
             </p>
 
             <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
-              {mode === "signup" && (
-                <fieldset className="grid grid-cols-2 gap-3">
-                  <legend className="sr-only">Account type</legend>
-                  {(
-                    [
-                      { value: "client", title: "Client", hint: "I need a repair" },
-                      { value: "engineer", title: "Engineer", hint: "I repair devices" },
-                    ] as { value: Role; title: string; hint: string }[]
-                  ).map((r) => (
-                    <label
-                      key={r.value}
-                      className={
-                        "cursor-pointer rounded-xl border p-3 transition-colors focus-within:ring-2 focus-within:ring-accent/40 " +
-                        (role === r.value
-                          ? "border-accent bg-accent-soft"
-                          : "border-border bg-surface hover:border-grey-tint")
-                      }
-                    >
-                      <input
-                        type="radio"
-                        name="role"
-                        value={r.value}
-                        checked={role === r.value}
-                        onChange={() => setRole(r.value)}
-                        className="sr-only"
-                      />
-                      <div className="text-sm font-semibold">{r.title}</div>
-                      <div className="text-xs text-muted">{r.hint}</div>
-                    </label>
-                  ))}
-                </fieldset>
-              )}
-
               {mode === "signup" && (
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field label="Full name" id="fullName" autoComplete="name" />

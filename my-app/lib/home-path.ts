@@ -10,5 +10,5 @@ export async function getHomePath(): Promise<string> {
     .eq("id", user.id)
     .single();
 
-  return profile?.role === "engineer" ? "/queue" : "/devices";
+  return profile?.role === "engineer" ? "/staff/queue" : "/client/devices";
 }

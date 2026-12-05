@@ -13,7 +13,7 @@ export default async function DevicePage({ params }: { params: Promise<{ id: str
 
   return (
     <main className="mx-auto max-w-2xl px-6 py-8">
-      <Link href="/devices" className="text-sm font-semibold text-accent hover:underline">
+      <Link href="/client/devices" className="text-sm font-semibold text-accent hover:underline">
         Back to my devices
       </Link>
 
