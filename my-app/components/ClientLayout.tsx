@@ -20,7 +20,7 @@ export default function ClientLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-background text-foreground md:flex">
       {/* Desktop: sidebar */}
-      <aside className="hidden w-56 shrink-0 flex-col border-r border-border bg-surface p-4 md:flex">        <div className="mb-6 px-3 text-lg font-bold tracking-tight">Illit Services</div>
+      <aside className="hidden w-56 shrink-0 flex-col border-r border-border bg-surface p-4 md:flex">        
         <div className="mb-6 px-3 text-lg font-bold tracking-tight">Illit Services</div>
         <nav className="flex flex-col gap-1" aria-label="Main">
           {LINKS.map((l) => (
