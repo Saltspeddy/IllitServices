@@ -1,15 +1,87 @@
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import StatusBadge from "@/components/StatusBadge";
-import ProgressStepper from "@/components/ProgressStepper";
-import CostRequestCard from "@/components/CostRequestCard";
-import { getDevice } from "@/lib/repairs";
+"use client";
 
-// In Next.js 15+, params is a Promise. In Next.js 14 it is a plain object (remove `await` and `Promise<>`).
-export default async function DevicePage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params; // the [id] part of the URL, e.g. "1042"
-  const device = getDevice(id);
-  if (!device) notFound(); // shows the 404 page
+import { useState, useEffect } from "react";
+import { useParams } from "next/navigation";
+import Link from "next/link";
+import StatusBadge from "@/components/StatusBadge";
+import { getDevice, type Device } from "@/lib/devices";
+
+// The 4 main stages for the progress tracker (excludes "Waiting for parts")
+const TRACKER_STEPS = ["Received", "Diagnosed", "In repair", "Ready for pickup"];
+
+export default function DevicePage() {
+  const params = useParams();
+  const id = params?.id as string;
+  
+  const [device, setDevice] = useState<Device | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function loadDevice() {
+      if (!id) return;
+      
+      try {
+        const data = await getDevice(id);
+        setDevice(data);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to load device");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadDevice();
+  }, [id]);
+
+  if (loading) {
+    return (
+      <main className="mx-auto max-w-2xl px-6 py-8">
+        <Link href="/client/devices" className="text-sm font-semibold text-accent hover:underline">
+          Back to my devices
+        </Link>
+        <p className="mt-4 text-muted">Loading device details...</p>
+      </main>
+    );
+  }
+
+  if (error) {
+    return (
+      <main className="mx-auto max-w-2xl px-6 py-8">
+        <Link href="/client/devices" className="text-sm font-semibold text-accent hover:underline">
+          Back to my devices
+        </Link>
+        <p className="mt-4 text-red-600" role="alert">
+          {error}
+        </p>
+      </main>
+    );
+  }
+
+  if (!device) {
+    return (
+      <main className="mx-auto max-w-2xl px-6 py-8">
+        <Link href="/client/devices" className="text-sm font-semibold text-accent hover:underline">
+          Back to my devices
+        </Link>
+        <div className="mt-8 text-center">
+          <p className="text-muted">Device not found or you don&apos;t have access to it.</p>
+          <Link
+            href="/client/devices"
+            className="mt-4 inline-block text-sm font-semibold text-accent hover:underline"
+          >
+            Return to your devices
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
+  // Determine current step index for the progress tracker
+  // "Waiting for parts" maps to "In repair" position on the tracker
+  const displayStatus = device.status === "Waiting for parts" ? "In repair" : device.status;
+  const currentStepIndex = TRACKER_STEPS.indexOf(displayStatus);
+  const isWaiting = device.status === "Waiting for parts";
 
   return (
     <main className="mx-auto max-w-2xl px-6 py-8">
@@ -21,34 +93,92 @@ export default async function DevicePage({ params }: { params: Promise<{ id: str
         <div>
           <div className="text-sm text-muted">Repair #{device.id}</div>
           <h1 className="text-2xl font-bold">{device.name}</h1>
-          <p className="text-sm text-muted">{device.problem}</p>
+          <p className="text-sm text-muted">{device.problem || "No description"}</p>
         </div>
         <StatusBadge status={device.status} />
       </div>
 
       <section className="mt-6 rounded-2xl border border-border bg-surface p-5">
-        <ProgressStepper status={device.status} />
-        <p className="mt-4 text-sm text-muted">
-          Engineer: {device.engineer}. Estimated: {device.estimatedReady}.
-        </p>
-      </section>
-
-      {device.costRequest && (
-        <div className="mt-4">
-          <CostRequestCard {...device.costRequest} />
-        </div>
-      )}
-
-      <section className="mt-8">
-        <h2 className="font-semibold">Activity</h2>
-        <ul className="mt-2 divide-y divide-border">
-          {device.activity.map((a) => (
-            <li key={a.time + a.text} className="py-3 text-sm">
-              <div>{a.text}</div>
-              <div className="text-muted">{a.time}</div>
+        {/* Progress tracker showing the 4 main stages */}
+        <ol className="flex items-center" aria-label="Repair progress">
+          {TRACKER_STEPS.map((step, i) => (
+            <li key={step} className="flex flex-1 items-center last:flex-none">
+              <span
+                className={
+                  "h-3.5 w-3.5 shrink-0 rounded-full " +
+                  (i < currentStepIndex
+                    ? "bg-accent"
+                    : i === currentStepIndex
+                    ? "border-4 border-accent bg-surface"
+                    : "bg-border")
+                }
+                aria-current={i === currentStepIndex ? "step" : undefined}
+              >
+                <span className="sr-only">{step}</span>
+              </span>
+              {i < TRACKER_STEPS.length - 1 && (
+                <span
+                  className={
+                    "mx-1 h-0.5 flex-1 " + (i < currentStepIndex ? "bg-accent" : "bg-border")
+                  }
+                />
+              )}
             </li>
           ))}
-        </ul>
+        </ol>
+        <div className="mt-2 flex justify-between text-xs text-muted">
+          <span className={currentStepIndex === 0 ? "font-semibold text-foreground" : ""}>
+            Received
+          </span>
+          <span
+            className={
+              currentStepIndex === 1 || currentStepIndex === 2
+                ? "font-semibold text-foreground"
+                : ""
+            }
+          >
+            In repair
+          </span>
+          <span className={currentStepIndex === 3 ? "font-semibold text-foreground" : ""}>
+            Ready
+          </span>
+        </div>
+
+        {/* Show amber "On hold" notice when waiting for parts */}
+        {isWaiting && (
+          <div className="mt-4 rounded-lg border border-waiting-border bg-waiting-box px-3 py-2 text-sm text-waiting-text">
+            <div className="flex items-center gap-2">
+              {/* Pause icon */}
+              <svg
+                className="h-4 w-4 shrink-0"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+              <span className="font-semibold">On hold: waiting for parts</span>
+            </div>
+          </div>
+        )}
+
+        <p className="mt-4 text-sm text-muted">
+          Engineer: {device.engineer?.full_name || "Unassigned"}. Estimated:{" "}
+          {device.estimated_ready
+            ? new Date(device.estimated_ready).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              })
+            : "Not set yet"}
+          .
+        </p>
       </section>
     </main>
   );

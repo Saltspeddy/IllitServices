@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import SignOutButton from "@/components/SignOutButton";
+import NotificationBell from "@/components/NotificationBell";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -20,7 +21,11 @@ export default function EngineerLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-background text-foreground md:flex">
       {/* Desktop: sidebar */}
-      <aside className="hidden w-56 shrink-0 flex-col border-r border-border bg-surface p-4 md:flex">        <div className="mb-6 px-3 text-lg font-bold tracking-tight">Illit Services</div>
+      <aside className="hidden w-56 shrink-0 flex-col border-r border-border bg-surface p-4 md:flex">
+        <div className="mb-6 flex items-center justify-between px-3">
+          <div className="text-lg font-bold tracking-tight">Illit Services</div>
+          <NotificationBell />
+        </div>
         <nav className="flex flex-col gap-1" aria-label="Main">
           {LINKS.map((l) => (
             <Link
