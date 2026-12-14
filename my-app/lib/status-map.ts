@@ -1,6 +1,10 @@
 import type { Status as DbStatus } from "@/lib/devices";
 import type { Status as StepKey } from "@/lib/repairs";
 
+// The database stores statuses as "In repair", "Waiting for parts", ...
+// The UI components (StatusBadge, ProgressStepper, the queue columns) use "in-repair", "waiting-parts", ...
+// These two tables translate between them.
+
 export const TO_STEP: Record<DbStatus, StepKey> = {
   "Received": "received",
   "Diagnosed": "diagnosed",

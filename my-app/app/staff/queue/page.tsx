@@ -5,21 +5,20 @@ import { useEffect, useState, type DragEvent } from "react";
 import StatusBadge from "@/components/StatusBadge";
 import { STEPS, type Status } from "@/lib/repairs";
 import type { QueueItem } from "@/lib/queue";
-import { getDevices, updateStatus, type Device } from "@/lib/devices";
+import { updateStatus } from "@/lib/devices";
+import { getIncomingRequests, getQueue, type EngineerDevice } from "@/lib/requests";
+import { formatSlot } from "@/lib/schedule";
 import { TO_DB, TO_STEP } from "@/lib/status-map";
-
-// Sample number for now
-// TO DO: replace with actual count of new requests from backend.
-const NEW_REQUESTS = 3;
+import { errorMessage } from "@/lib/errors";
 
 // Turns a device row from the database into the shape the board's cards expect.
-function toQueueItem(d: Device): QueueItem {
+function toQueueItem(d: EngineerDevice): QueueItem {
   return {
     id: d.id,
     device: d.name,
     problem: d.problem ?? "",
     client: d.client?.full_name ?? "Unknown client",
-    slot: "", // filled in once scheduling exists
+    slot: d.slot_start ? formatSlot(d.slot_start) : "",
     status: TO_STEP[d.status],
   };
 }
@@ -30,17 +29,21 @@ export default function QueuePage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const [overColumn, setOverColumn] = useState<Status | null>(null);
+  const [newRequests, setNewRequests] = useState(0);
 
-  // Loads this engineer's devices when the page opens. RLS makes sure they only get their own.
+  // Loads this engineer's accepted devices when the page opens. RLS makes sure they only get their own.
+  // At the same time, counts the requests still waiting to be accepted (for the button).
   useEffect(() => {
     let ignore = false; // becomes true if the page closes before the answer arrives
 
-    getDevices()
-      .then((devices) => {
-        if (!ignore) setItems(devices.map(toQueueItem));
+    Promise.all([getQueue(), getIncomingRequests()])
+      .then(([queue, requests]) => {
+        if (ignore) return;
+        setItems(queue.map(toQueueItem));
+        setNewRequests(requests.length);
       })
       .catch((err) => {
-        if (!ignore) setError(err instanceof Error ? err.message : "Could not load your queue.");
+        if (!ignore) setError(errorMessage(err, "Could not load your queue."));
       })
       .finally(() => {
         if (!ignore) setLoading(false);
@@ -76,7 +79,7 @@ export default function QueuePage() {
       // 3. Saving failed: put the card back where it was and say why.
       setItems((prev) => prev.map((i) => (i.id === id ? { ...i, status: previous } : i)));
       setNotice("");
-      setError(err instanceof Error ? err.message : "Could not save the new status.");
+      setError(errorMessage(err, "Could not save the new status."));
     }
   }
 
@@ -96,12 +99,11 @@ export default function QueuePage() {
             Drag a card to a new column to update the status and notify the client
           </p>
         </div>
-        {/* /requests is the Incoming requests page, still to be built */}
         <Link
           href="/staff/requests"
           className="inline-flex h-11 items-center rounded-lg bg-accent px-4 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
         >
-          {NEW_REQUESTS} new requests
+          {newRequests === 1 ? "1 new request" : `${newRequests} new requests`}
         </Link>
       </div>
 
@@ -163,6 +165,7 @@ export default function QueuePage() {
                     <div className="text-sm font-semibold">{item.device}</div>
                     <div className="mt-1 text-xs text-muted">{item.problem}</div>
                     <div className="mt-1 text-xs text-muted">Client: {item.client}</div>
+                    {item.slot && <div className="mt-1 text-xs text-muted">Drop-off: {item.slot}</div>}
                     <div className="mt-2">
                       <StatusBadge status={item.status} />
                     </div>
