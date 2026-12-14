@@ -1,32 +1,83 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type DragEvent } from "react";
+import { useEffect, useState, type DragEvent } from "react";
 import StatusBadge from "@/components/StatusBadge";
 import { STEPS, type Status } from "@/lib/repairs";
-import { QUEUE, type QueueItem } from "@/lib/queue";
+import type { QueueItem } from "@/lib/queue";
+import { getDevices, updateStatus, type Device } from "@/lib/devices";
+import { TO_DB, TO_STEP } from "@/lib/status-map";
 
-// Sample number. Later: how many requests are still waiting to be accepted (from your backend).
+// Sample number for now
+// TO DO: replace with actual count of new requests from backend.
 const NEW_REQUESTS = 3;
 
+// Turns a device row from the database into the shape the board's cards expect.
+function toQueueItem(d: Device): QueueItem {
+  return {
+    id: d.id,
+    device: d.name,
+    problem: d.problem ?? "",
+    client: d.client?.full_name ?? "Unknown client",
+    slot: "", // filled in once scheduling exists
+    status: TO_STEP[d.status],
+  };
+}
+
 export default function QueuePage() {
-  const [items, setItems] = useState<QueueItem[]>(QUEUE);
+  const [items, setItems] = useState<QueueItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const [overColumn, setOverColumn] = useState<Status | null>(null);
 
-  function moveTo(id: string, status: Status) {
+  // Loads this engineer's devices when the page opens. RLS makes sure they only get their own.
+  useEffect(() => {
+    let ignore = false; // becomes true if the page closes before the answer arrives
+
+    getDevices()
+      .then((devices) => {
+        if (!ignore) setItems(devices.map(toQueueItem));
+      })
+      .catch((err) => {
+        if (!ignore) setError(err instanceof Error ? err.message : "Could not load your queue.");
+      })
+      .finally(() => {
+        if (!ignore) setLoading(false);
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  async function moveTo(id: string, status: Status) {
     const item = items.find((i) => i.id === id);
     if (!item || item.status === status) return;
+    const previous = item.status; // remembered in case saving fails
 
+    // 1. Move the card right away, so the board feels fast.
     setItems((prev) => prev.map((i) => (i.id === id ? { ...i, status } : i)));
+    setError(null);
+    setNotice("Saving...");
 
-    // TODO: save the new status to your backend. The server then sends the automated message to the client.
-    const label = STEPS.find((s) => s.key === status)?.label;
-    setNotice(
-      status === "ready"
-        ? `${item.device}: the client was told it is ready for pickup.`
-        : `${item.device} moved to "${label}". The client can see the update.`
-    );
+    try {
+      // 2. Save it in the database. The database trigger notify_status_change
+      //    then creates the notification for the client by itself.
+      await updateStatus(id, TO_DB[status]);
+
+      const label = STEPS.find((s) => s.key === status)?.label;
+      setNotice(
+        status === "ready"
+          ? `${item.device}: the client was told it is ready for pickup.`
+          : `${item.device} moved to "${label}". The client can see the update.`
+      );
+    } catch (err) {
+      // 3. Saving failed: put the card back where it was and say why.
+      setItems((prev) => prev.map((i) => (i.id === id ? { ...i, status: previous } : i)));
+      setNotice("");
+      setError(err instanceof Error ? err.message : "Could not save the new status.");
+    }
   }
 
   function handleDrop(e: DragEvent<HTMLElement>, status: Status) {
@@ -57,6 +108,14 @@ export default function QueuePage() {
       <p role="status" className="mt-3 min-h-5 text-sm font-medium text-accent">
         {notice}
       </p>
+
+      {loading && <p className="text-sm text-muted">Loading your queue...</p>}
+
+      {error && (
+        <p className="text-sm text-red-600" role="alert">
+          {error}
+        </p>
+      )}
 
       <div className="mt-2 grid auto-cols-[minmax(200px,1fr)] grid-flow-col items-start gap-3.5 overflow-x-auto pb-2">
         {STEPS.map((step) => {
