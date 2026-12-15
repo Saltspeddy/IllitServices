@@ -1,40 +1,33 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import PictureCarousel from "@/components/PictureCarousel";
 
 type ProductCardProps = {
   title: string;
   price: string; // already formatted, for example "1,450 RON"
   category: string;
   condition: string;
-  image?: string; // picture URL. Without it, a gray placeholder is shown.
-  href?: string; // if given, the whole card is a link to this address
+  images?: string[]; // all the pictures, cover first. With more than one, arrows and dots appear.
+  image?: string; // a single picture address (used if images is not given)
+  href?: string; // if given, clicking the card opens this address
 };
 
-export default function ProductCard({ title, price, category, condition, image, href }: ProductCardProps) {
-  const content = (
+export default function ProductCard({ title, price, category, condition, images, image, href }: ProductCardProps) {
+  const router = useRouter();
+
+  // No pictures at all: the carousel shows the gray placeholder.
+  const pictures = images ?? (image ? [image] : []);
+
+  const text = (
     <>
-      {image ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={image} alt="" className="aspect-[4/3] w-full rounded-xl object-cover" />
-      ) : (
-        <div
-          aria-hidden="true"
-          className="flex aspect-[4/3] items-center justify-center rounded-xl bg-border/40 text-muted"
-        >
-          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="3" y="5" width="18" height="14" rx="2" />
-            <circle cx="9" cy="10" r="1.5" />
-            <path d="M21 16l-5-5-8 8" />
-          </svg>
-        </div>
-      )}
-      <div className="px-1 pb-1 pt-3">
-        <div className="flex items-start justify-between gap-3">
-          <div className="font-semibold">{title}</div>
-          <div className="shrink-0 font-bold">{price}</div>
-        </div>
-        <div className="mt-0.5 text-xs text-muted">
-          {category}, condition: {condition}
-        </div>
+      <div className="flex items-start justify-between gap-3">
+        <div className="font-semibold">{title}</div>
+        <div className="shrink-0 font-bold">{price}</div>
+      </div>
+      <div className="mt-0.5 text-xs text-muted">
+        {category}, condition: {condition}
       </div>
     </>
   );
@@ -42,18 +35,38 @@ export default function ProductCard({ title, price, category, condition, image, 
   const base = "block rounded-2xl border border-border bg-surface p-3";
 
   if (href) {
+    // Buttons (the arrows) cannot be inside a link, so the card is a plain box. The title and price
+    // are the real link (it works with the keyboard, with a right click, with "open in new tab").
+    // A click on the picture also opens the product, but a click on an arrow or a dot does not:
+    // those only change the picture.
     return (
-      <Link
-        href={href}
+      <div
         className={
           base +
-          " transition-colors hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          " transition-colors hover:border-accent has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-accent"
         }
       >
-        {content}
-      </Link>
+        <div
+          onClick={(e) => {
+            if (!(e.target as HTMLElement).closest("button")) router.push(href);
+          }}
+          className="cursor-pointer"
+        >
+          <PictureCarousel pictures={pictures} alt={title} />
+        </div>
+        <div className="px-1 pb-1 pt-3">
+          <Link href={href} className="block focus-visible:outline-none">
+            {text}
+          </Link>
+        </div>
+      </div>
     );
   }
 
-  return <div className={base}>{content}</div>;
+  return (
+    <div className={base}>
+      <PictureCarousel pictures={pictures} alt={title} />
+      <div className="px-1 pb-1 pt-3">{text}</div>
+    </div>
+  );
 }

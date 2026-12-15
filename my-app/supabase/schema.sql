@@ -102,3 +102,67 @@ begin
   );
 end;
 $$;
+
+
+-- =====================================================================
+-- SHOP PICTURES: several pictures per listing (Supabase Storage)
+-- Run once in Supabase: SQL Editor -> paste -> Run. Safe to re-run.
+-- =====================================================================
+
+-- 1. The paths of all the pictures of a listing, e.g. {"<listing id>/<random>.jpg", ...}.
+--    The first one is the cover. listings.picture_url keeps the public address of the cover,
+--    so the shop cards and the product page work as before.
+alter table public.listings add column if not exists picture_paths text[] not null default '{}';
+
+-- 2. A PUBLIC bucket just for the shop. Anyone can see a picture by its address.
+--    Only jpg, png and webp, at most 5 MB each.
+--    (The bucket "device-pictures" is a different one, private, for repair photos.)
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'listing-pictures',
+  'listing-pictures',
+  true,
+  5242880, -- 5 MB
+  array['image/jpeg', 'image/png', 'image/webp']
+)
+on conflict (id) do update
+  set public = excluded.public,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+-- 3. Only the admin can upload, replace or delete files in it.
+--    (These policies had the same names for "device-pictures" before. Dropping and creating them
+--    again moves them to "listing-pictures", so the admin gets no access to repair photos.)
+drop policy if exists "admin uploads listing pictures" on storage.objects;
+create policy "admin uploads listing pictures" on storage.objects
+  for insert to authenticated
+  with check (
+    bucket_id = 'listing-pictures'
+    and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin')
+  );
+
+drop policy if exists "admin changes listing pictures" on storage.objects;
+create policy "admin changes listing pictures" on storage.objects
+  for update to authenticated
+  using (
+    bucket_id = 'listing-pictures'
+    and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin')
+  )
+  with check (
+    bucket_id = 'listing-pictures'
+    and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin')
+  );
+
+drop policy if exists "admin deletes listing pictures" on storage.objects;
+create policy "admin deletes listing pictures" on storage.objects
+  for delete to authenticated
+  using (
+    bucket_id = 'listing-pictures'
+    and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin')
+  );
+
+-- No SELECT policy is needed for showing pictures: a public bucket serves its files by address.
+
+-- 4. Put the repair-photo bucket back to PRIVATE (it was made public to test the shop).
+--    This is what its own migration sets. Nothing happens if it is already private.
+update storage.buckets set public = false where id = 'device-pictures';
