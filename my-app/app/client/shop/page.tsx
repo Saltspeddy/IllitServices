@@ -113,9 +113,8 @@ export default function ShopPage() {
   }, [search, categories, conditions, minPrice, maxPrice, sort]);
 
   return (
-    <div className="bg-soft-waves min-h-screen">
-  <div className="relative"> {/* your content sits above the ::before layer */}
-    <main className="px-7 py-6">
+    <div className="bg-soft-waves relative h-dvh overflow-hidden">
+    <main className="relative h-full overflow-y-auto px-7 py-8">
       <h1 className="text-2xl font-bold">Shop</h1>
       <p className="mt-0.5 text-sm text-muted">
         Refurbished devices, cleaned, tested and repaired by our engineers.
@@ -244,7 +243,6 @@ export default function ShopPage() {
         </section>
       </div>
     </main>
-    </div>
     </div>
   );
 }

@@ -47,9 +47,8 @@ export default function DevicesPage() {
   }
 
   return (
-    <div className="bg-soft-waves min-h-screen">
-  <div className="relative"> 
-    <main className="mx-auto max-w-3xl px-6 py-8">
+    <div className="bg-soft-waves relative h-dvh overflow-hidden">
+    <main className="relative h-full overflow-y-auto px-7 py-8">
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-2xl font-bold">My devices</h1>
       </div>
@@ -59,7 +58,7 @@ export default function DevicesPage() {
           You have no devices yet. Your engineer will add them when you drop one off.
         </p>
       ) : (
-        <ul className="mt-6 flex flex-col gap-3">
+        <ul className="mt-6 grid grid-cols-2 gap-3">
           {devices.map((d) => (
             <li key={d.id}>
               <Link
@@ -92,7 +91,6 @@ export default function DevicesPage() {
         </ul>
       )}
     </main>
-    </div>
     </div>
   );
 }
