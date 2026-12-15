@@ -140,7 +140,7 @@ export default function NotificationBell() {
             aria-hidden="true"
           />
 
-          <div className="absolute right-0 top-12 z-20 w-80 rounded-lg border border-border bg-surface shadow-lg">
+            <div className="absolute left-0 top-12 z-20 w-80 max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-surface shadow-lg">
             <div className="border-b border-border px-4 py-3">
               <h3 className="font-semibold">Notifications</h3>
             </div>
