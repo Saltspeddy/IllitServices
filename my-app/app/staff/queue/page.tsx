@@ -71,9 +71,8 @@ export default function QueuePage() {
   const waitingDevices = devices.filter((d) => d.status === "Waiting for parts");
 
   return (
-    <div className="bg-soft-waves min-h-screen">
-  <div className="relative">
-    <main className="px-7 py-6">
+    <div className="bg-soft-waves relative h-dvh overflow-hidden">
+    <main className="relative h-full overflow-y-auto px-7 py-8">
       <div>
         <h1 className="text-2xl font-bold">My queue</h1>
         <p className="mt-0.5 text-sm text-muted">
@@ -106,35 +105,25 @@ export default function QueuePage() {
                     key={device.id}
                     className="rounded-xl border border-border bg-surface p-3 shadow-sm"
                   >
-                    {/* Device name */}
-                    <div className="text-sm font-semibold">{device.name}</div>
-
-                    {/* Problem description */}
-                    {device.problem && (
-                      <div className="mt-1 text-xs text-muted">{device.problem}</div>
-                    )}
-
-                    {/* Client name */}
-                    {device.client?.full_name && (
-                      <div className="mt-1 text-xs text-muted">
-                        Client: {device.client.full_name}
-                      </div>
-                    )}
-
-                    {/* Drop-off slot */}
-                    {device.slot_start && (
-                      <div className="mt-1 text-xs text-muted">
-                        Drop-off: {formatSlot(device.slot_start)}
-                      </div>
-                    )}
-
-                    {/* Status badge */}
-                    <div className="mt-2">
+                    {/* Device name + status badge on the same row */}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="truncate text-sm font-semibold">{device.name}</div>
                       <StatusBadge status={device.status} />
                     </div>
 
+                    {/* Problem description — one line, truncated */}
+                    {device.problem && (
+                      <div className="mt-1 truncate text-xs text-muted">{device.problem}</div>
+                    )}
+
+                    {/* Client + drop-off on one line */}
+                    <div className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted">
+                      {device.client?.full_name && <span>{device.client.full_name}</span>}
+                      {device.slot_start && <span>{formatSlot(device.slot_start)}</span>}
+                    </div>
+
                     {/* Status selector dropdown */}
-                    <div className="mt-3">
+                    <div className="mt-2">
                       <StatusSelect
                         deviceId={device.id}
                         currentStatus={device.status}
@@ -186,35 +175,25 @@ export default function QueuePage() {
                 key={device.id}
                 className="rounded-xl border-2 border-waiting-border bg-surface p-3 shadow-sm"
               >
-                {/* Device name */}
-                <div className="text-sm font-semibold">{device.name}</div>
-
-                {/* Problem description */}
-                {device.problem && (
-                  <div className="mt-1 text-xs text-muted">{device.problem}</div>
-                )}
-
-                {/* Client name */}
-                {device.client?.full_name && (
-                  <div className="mt-1 text-xs text-muted">
-                    Client: {device.client.full_name}
-                  </div>
-                )}
-
-                {/* Drop-off slot */}
-                {device.slot_start && (
-                  <div className="mt-1 text-xs text-muted">
-                    Drop-off: {formatSlot(device.slot_start)}
-                  </div>
-                )}
-
-                {/* Status badge with amber accent */}
-                <div className="mt-2">
+                {/* Device name + status badge on the same row */}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="truncate text-sm font-semibold">{device.name}</div>
                   <StatusBadge status={device.status} />
                 </div>
 
+                {/* Problem description — one line, truncated */}
+                {device.problem && (
+                  <div className="mt-1 truncate text-xs text-muted">{device.problem}</div>
+                )}
+
+                {/* Client + drop-off on one line */}
+                <div className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted">
+                  {device.client?.full_name && <span>{device.client.full_name}</span>}
+                  {device.slot_start && <span>{formatSlot(device.slot_start)}</span>}
+                </div>
+
                 {/* Status selector dropdown */}
-                <div className="mt-3">
+                <div className="mt-2">
                   <StatusSelect
                     deviceId={device.id}
                     currentStatus={device.status}
@@ -228,6 +207,6 @@ export default function QueuePage() {
       )}
     </main>
     </div>
-    </div>
+    
   );
 }

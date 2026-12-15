@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
 const LINKS = [
   { href: "/staff/registerdevices", label: "Register devices" },
   { href: "/staff/queue", label: "My queue" },
-  { href: "/staff/messages", label: "Messages" },
+  { href: "/staff/messages", label: "Chat" },
   // { href: "/staff/refurbishing", label: "Refurbishing" },
 ];
 

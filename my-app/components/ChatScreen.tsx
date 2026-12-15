@@ -37,7 +37,7 @@ export default function ChatScreen({ role }: { role: "client" | "engineer" }) {
   }
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-8">
+    <main className="relative h-full overflow-y-auto px-7 py-8">
       <h1 className="text-2xl font-bold">{role === "client" ? "Chat" : "Messages"}</h1>
       <p className="mt-1 text-sm text-muted">
         {role === "client"

@@ -103,9 +103,8 @@ export default function ListingsPage() {
   const count = (s: Status) => LISTINGS.filter((l) => l.status === s).length;
 
   return (
-  <div className="bg-soft-waves min-h-screen">
-  <div className="relative"> 
-    <main className="px-7 py-6">
+  <div className="bg-soft-waves relative h-dvh overflow-hidden">
+    <main className="relative h-full overflow-y-auto px-7 py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">Shop listings</h1>
@@ -217,7 +216,6 @@ export default function ListingsPage() {
         </section>
       </div>
     </main>
-    </div>
     </div>
   );
 }
