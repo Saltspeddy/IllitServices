@@ -1,5 +1,9 @@
+"use client";
+
 // DESIGN ONLY: the listings below are sample data and the buttons do nothing yet.
 // Loading, saving, publishing and picture upload get connected here later.
+
+import { useState } from "react";
 
 type Status = "Published" | "Draft" | "Reserved";
 
@@ -82,140 +86,136 @@ function PicturePlaceholder() {
   );
 }
 
-// The card a client sees in the shop. It is used for the preview next to the form.
-function ShopCard({ title, condition, price, description }: Omit<Listing, "id" | "status">) {
+function AddListingModal({ onClose }: { onClose: () => void }) {
   return (
-    <div className="rounded-2xl border border-border bg-surface p-3">
-      <PicturePlaceholder />
-      <div className="px-1 pb-1 pt-3">
-        <div className="flex items-start justify-between gap-3">
-          <div className="font-semibold">{title}</div>
-          <div className="shrink-0 font-bold">{price}</div>
+    /* Backdrop */
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      onClick={onClose}
+    >
+      {/* Panel — stop clicks from closing the modal */}
+      <div
+        className="w-full max-w-lg rounded-2xl border border-border bg-surface p-6 shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="mb-5 flex items-center justify-between">
+          <h2 className="text-xl font-bold">List a device</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-1 text-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            aria-label="Close"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
         </div>
-        <div className="mt-0.5 text-xs text-muted">Condition: {condition}</div>
-        <p className="mt-2 line-clamp-2 text-sm text-muted">{description}</p>
+
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="listing-title" className="text-sm font-medium">Title</label>
+            <input id="listing-title" placeholder="Refurbished Lenovo T480" className={fieldClass} />
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="listing-condition" className="text-sm font-medium">Condition</label>
+              <select id="listing-condition" className={fieldClass}>
+                <option>Like new</option>
+                <option>Slightly used</option>
+                <option>Used</option>
+                <option>For parts</option>
+              </select>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="listing-price" className="text-sm font-medium">Price (RON)</label>
+              <input id="listing-price" type="number" min="0" step="0.01" className={fieldClass} />
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="listing-description" className="text-sm font-medium">Description</label>
+            <textarea
+              id="listing-description"
+              rows={4}
+              placeholder="What was repaired or replaced, what is included, warranty"
+              className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <span className="text-sm font-medium">Pictures</span>
+            <label
+              htmlFor="listing-photos"
+              className="flex h-28 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border text-sm text-muted transition-colors focus-within:ring-2 focus-within:ring-accent hover:border-accent"
+            >
+              <span className="font-semibold text-foreground">Choose pictures</span>
+              <span className="mt-0.5 text-xs">JPG or PNG, you can select several</span>
+              <input id="listing-photos" type="file" accept="image/*" multiple className="sr-only" />
+            </label>
+          </div>
+
+          <div className="mt-2 flex flex-wrap gap-3">
+            <button type="button" className={secondaryButton}>Save as draft</button>
+            <button type="button" className={primaryButton}>Publish listing</button>
+          </div>
+        </div>
       </div>
     </div>
   );
 }
 
 export default function ListingsPage() {
+  const [modalOpen, setModalOpen] = useState(false);
   const count = (s: Status) => LISTINGS.filter((l) => l.status === s).length;
 
   return (
-  <div className="bg-soft-waves relative h-dvh overflow-hidden">
-    <main className="relative h-full overflow-y-auto px-7 py-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">Shop listings</h1>
-          <p className="mt-0.5 text-sm text-muted">
-            Refurbished devices for sale. {count("Published")} published, {count("Reserved")} reserved,{" "}
-            {count("Draft")} draft.
-          </p>
+    <div className="bg-soft-waves relative h-dvh overflow-hidden">
+      {modalOpen && <AddListingModal onClose={() => setModalOpen(false)} />}
+
+      <main className="relative h-full overflow-y-auto px-7 py-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold">Shop listings</h1>
+            <p className="mt-0.5 text-sm text-muted">
+              Refurbished devices for sale. {count("Published")} published, {count("Reserved")} reserved,{" "}
+              {count("Draft")} draft.
+            </p>
+          </div>
+          <button type="button" className={primaryButton} onClick={() => setModalOpen(true)}>
+            List a device
+          </button>
         </div>
-        <button type="button" className={primaryButton}>
-          List a device
-        </button>
-      </div>
 
-      <ul className="mt-5 grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
-        {LISTINGS.map((l) => (
-          <li key={l.id} className="rounded-2xl border border-border bg-surface p-3">
-            <PicturePlaceholder />
-            <div className="px-1 pb-1 pt-3">
-              <div className="flex items-start justify-between gap-3">
-                <div className="font-semibold">{l.title}</div>
-                <div className="shrink-0 font-bold">{l.price}</div>
-              </div>
-              <div className="mt-0.5 text-xs text-muted">Condition: {l.condition}</div>
-              <p className="mt-2 line-clamp-2 text-sm text-muted">{l.description}</p>
+        <ul className="mt-5 grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
+          {LISTINGS.map((l) => (
+            <li key={l.id} className="rounded-2xl border border-border bg-surface p-3">
+              <PicturePlaceholder />
+              <div className="px-1 pb-1 pt-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="font-semibold">{l.title}</div>
+                  <div className="shrink-0 font-bold">{l.price}</div>
+                </div>
+                <div className="mt-0.5 text-xs text-muted">Condition: {l.condition}</div>
+                <p className="mt-2 line-clamp-2 text-sm text-muted">{l.description}</p>
 
-              <div className="mt-3 flex items-center justify-between gap-3">
-                <span className={"rounded-full px-3 py-1 text-xs font-semibold " + STATUS_STYLE[l.status]}>
-                  {l.status}
-                </span>
-                <div className="flex gap-4 text-sm font-semibold">
-                  <button type="button" className="text-accent hover:underline">Edit</button>
-                  <button type="button" className="text-muted hover:text-foreground">
-                    {l.status === "Published" ? "Unpublish" : "Publish"}
-                  </button>
+                <div className="mt-3 flex items-center justify-between gap-3">
+                  <span className={"rounded-full px-3 py-1 text-xs font-semibold " + STATUS_STYLE[l.status]}>
+                    {l.status}
+                  </span>
+                  <div className="flex gap-4 text-sm font-semibold">
+                    <button type="button" className="text-accent hover:underline">Edit</button>
+                    <button type="button" className="text-muted hover:text-foreground">
+                      {l.status === "Published" ? "Unpublish" : "Publish"}
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          </li>
-        ))}
-      </ul>
-
-      {/* How the "List a device" form looks, next to a preview of the shop card. */}
-      <div className="mt-8 grid gap-3.5 lg:grid-cols-[1.4fr_1fr]">
-        <section className="rounded-2xl border border-border bg-surface p-6" aria-labelledby="form-title">
-          <h2 id="form-title" className="text-xl font-bold">List a device</h2>
-          <div className="mt-5 flex flex-col gap-4">
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="listing-title" className="text-sm font-medium">Title</label>
-              <input id="listing-title" placeholder="Refurbished Lenovo T480" className={fieldClass} />
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="listing-condition" className="text-sm font-medium">Condition</label>
-                <select id="listing-condition" className={fieldClass}>
-                  <option>Like new</option>
-                  <option>Slightly used</option>
-                  <option>Used</option>
-                  <option>For parts</option>
-                </select>
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="listing-price" className="text-sm font-medium">Price (RON)</label>
-                <input id="listing-price" type="number" min="0" step="0.01" className={fieldClass} />
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="listing-description" className="text-sm font-medium">Description</label>
-              <textarea
-                id="listing-description"
-                rows={4}
-                placeholder="What was repaired or replaced, what is included, warranty"
-                className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
-              />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium">Pictures</span>
-              <label
-                htmlFor="listing-photos"
-                className="flex h-28 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border text-sm text-muted transition-colors focus-within:ring-2 focus-within:ring-accent hover:border-accent"
-              >
-                <span className="font-semibold text-foreground">Choose pictures</span>
-                <span className="mt-0.5 text-xs">JPG or PNG, you can select several</span>
-                <input id="listing-photos" type="file" accept="image/*" multiple className="sr-only" />
-              </label>
-            </div>
-
-            <div className="mt-2 flex flex-wrap gap-3">
-              <button type="button" className={secondaryButton}>Save as draft</button>
-              <button type="button" className={primaryButton}>Publish listing</button>
-            </div>
-          </div>
-        </section>
-
-        <section aria-labelledby="preview-title">
-          <h2 id="preview-title" className="text-sm font-semibold text-muted">
-            How it looks in the shop
-          </h2>
-          <div className="mt-3 max-w-sm">
-            <ShopCard
-              title="Refurbished Lenovo T480"
-              condition="Like new"
-              price="1,450 RON"
-              description="14 inch business laptop, new SSD and battery, cleaned and tested. 6 months warranty."
-            />
-          </div>
-        </section>
-      </div>
-    </main>
+            </li>
+          ))}
+        </ul>
+      </main>
     </div>
   );
 }
