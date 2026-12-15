@@ -166,3 +166,105 @@ create policy "admin deletes listing pictures" on storage.objects
 -- 4. Put the repair-photo bucket back to PRIVATE (it was made public to test the shop).
 --    This is what its own migration sets. Nothing happens if it is already private.
 update storage.buckets set public = false where id = 'device-pictures';
+
+-- =====================================================================
+-- INVENTORY (the admin Inventory page)
+-- The table inventory_items already exists (admin_statistics reads it), but its definition
+-- was never saved in this repo. Everything below only ADDS things, nothing is changed or deleted:
+--   1. creates the table if it does not exist yet,
+--   2. adds any column the page needs that is missing,
+--   3. lets only the admin read and write it.
+-- Run once in Supabase: SQL Editor -> paste -> Run. Safe to re-run.
+-- =====================================================================
+
+create table if not exists public.inventory_items (
+  id                  uuid primary key default gen_random_uuid(),
+  name                text not null check (length(trim(name)) between 1 and 120),
+  category            text not null default 'Spare part'
+                      check (category in ('Spare part', 'Tool', 'Refurbished device')),
+  quantity            integer not null default 0 check (quantity >= 0),
+  price               numeric(10, 2) not null default 0 check (price >= 0),
+  low_stock_threshold integer not null default 3 check (low_stock_threshold >= 0),
+  created_at          timestamptz not null default now()
+);
+
+-- If the table already existed, these make sure it has every column the page uses.
+-- (A column that is already there is left exactly as it is.)
+alter table public.inventory_items add column if not exists name text not null default '';
+alter table public.inventory_items add column if not exists category text not null default 'Spare part';
+alter table public.inventory_items add column if not exists quantity integer not null default 0;
+alter table public.inventory_items add column if not exists price numeric(10, 2) not null default 0;
+alter table public.inventory_items add column if not exists low_stock_threshold integer not null default 3;
+alter table public.inventory_items add column if not exists created_at timestamptz not null default now();
+
+-- Only the admin may see and change the inventory.
+alter table public.inventory_items enable row level security;
+
+drop policy if exists "admin manages inventory" on public.inventory_items;
+create policy "admin manages inventory" on public.inventory_items
+  for all
+  using (exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'))
+  with check (exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'));
+
+grant select, insert, update, delete on public.inventory_items to authenticated;
+
+-- =====================================================================
+-- SHOP LISTINGS -> INVENTORY (automatic)
+-- Every shop listing that is a Draft or Published has one row in the inventory,
+-- in the category "Refurbished device". The database keeps it up to date by itself:
+--   - a listing is created as Draft or Published   -> a row is added (quantity 1)
+--   - its title or price changes                    -> the row's name and price follow
+--   - it is reserved or sold                        -> the row is removed (it is not in stock any more)
+--   - a reservation is cancelled (back to Published) -> the row comes back
+--   - the listing is deleted                        -> the row is deleted too
+-- Quantity and the low-stock level of a row can still be edited on the Inventory page.
+-- The low-stock level starts at 0: a single refurbished device is not "low on stock".
+-- Run once in Supabase: SQL Editor -> paste -> Run. Safe to re-run.
+-- (This needs the INVENTORY section above to have been run first.)
+-- =====================================================================
+
+-- 1. Which listing a row comes from. Empty for items added by hand.
+--    One listing can only have one row (the unique index), and the row goes away with the listing.
+alter table public.inventory_items
+  add column if not exists listing_id uuid references public.listings(id) on delete cascade;
+
+create unique index if not exists inventory_items_listing_id_key
+  on public.inventory_items (listing_id);
+
+-- 2. The function that keeps the row in step with its listing.
+create or replace function public.sync_listing_to_inventory()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.status in ('Draft', 'Published') then
+    -- Add the row, or (if it exists) refresh its name and price. Quantity is left as it is.
+    insert into public.inventory_items (listing_id, name, category, quantity, price, low_stock_threshold)
+    values (new.id, new.title, 'Refurbished device', 1, new.price, 0)
+    on conflict (listing_id) do update
+      set name = excluded.name,
+          price = excluded.price;
+  else
+    -- Reserved or Sold: the device is no longer in stock.
+    delete from public.inventory_items where listing_id = new.id;
+  end if;
+
+  return new;
+end;
+$$;
+
+-- 3. Run it after a listing is created, or when its status, title or price change.
+drop trigger if exists sync_listing_to_inventory on public.listings;
+create trigger sync_listing_to_inventory
+  after insert or update of status, title, price on public.listings
+  for each row
+  execute function public.sync_listing_to_inventory();
+
+-- 4. The listings that already exist: add a row for every Draft or Published one.
+insert into public.inventory_items (listing_id, name, category, quantity, price, low_stock_threshold)
+select l.id, l.title, 'Refurbished device', 1, l.price, 0
+from public.listings l
+where l.status in ('Draft', 'Published')
+on conflict (listing_id) do nothing;
