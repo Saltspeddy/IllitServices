@@ -23,7 +23,15 @@ export default function EngineerLayout({ children }: { children: ReactNode }) {
       {/* Desktop: sidebar */}
       <aside className="hidden w-56 shrink-0 flex-col border-r border-border bg-surface p-4 md:flex">
         <div className="mb-6 flex items-center justify-between px-3">
-          <div className="text-lg font-bold tracking-tight">Illit Services</div>
+          <div className="inline-flex items-center gap-[5px] whitespace-nowrap font-[Arial] text-[22px] tracking-[-1px]">
+      <span className="font-extrabold text-foreground">
+        Illit
+      </span>
+
+      <span className="font-medium text-accent">
+        Services
+      </span>
+    </div>
           <NotificationBell />
         </div>
         <nav className="flex flex-col gap-1" aria-label="Main">
