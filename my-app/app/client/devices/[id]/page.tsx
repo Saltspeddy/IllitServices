@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import StatusBadge from "@/components/StatusBadge";
+import DevicePictures from "@/components/DevicePictures";
 import { getDevice, type Device } from "@/lib/devices";
 
 // The 4 main stages for the progress tracker (excludes "Waiting for parts")
@@ -180,6 +181,8 @@ export default function DevicePage() {
           .
         </p>
       </section>
+
+      <DevicePictures deviceId={device.id} />
     </main>
   );
 }
