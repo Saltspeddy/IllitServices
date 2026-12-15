@@ -71,6 +71,8 @@ export default function QueuePage() {
   const waitingDevices = devices.filter((d) => d.status === "Waiting for parts");
 
   return (
+    <div className="bg-soft-waves min-h-screen">
+  <div className="relative">
     <main className="px-7 py-6">
       <div>
         <h1 className="text-2xl font-bold">My queue</h1>
@@ -225,5 +227,7 @@ export default function QueuePage() {
         </section>
       )}
     </main>
+    </div>
+    </div>
   );
 }

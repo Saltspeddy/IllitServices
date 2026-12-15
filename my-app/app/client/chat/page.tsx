@@ -1,5 +1,10 @@
 import ChatScreen from "@/components/ChatScreen";
 
 export default function ClientChatPage() {
-  return <ChatScreen role="client" />;
+  return (
+  <div className="bg-soft-waves min-h-screen">
+    <div className="relative"> 
+      <ChatScreen role="client" /> 
+      </div>
+      </div>);
 }

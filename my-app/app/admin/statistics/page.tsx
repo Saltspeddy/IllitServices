@@ -64,6 +64,8 @@ export default function StatisticsPage() {
   const max = Math.max(...REPAIRS_PER_MONTH.map((m) => m.value));
 
   return (
+    <div className="bg-soft-waves min-h-screen">
+  <div className="relative"> 
     <main className="px-7 py-6">
       <h1 className="text-2xl font-bold">Statistics</h1>
       <p className="mt-0.5 text-sm text-muted">Last 6 months</p>
@@ -134,5 +136,7 @@ export default function StatisticsPage() {
         </section>
       </div>
     </main>
+  </div>
+  </div>
   );
 }

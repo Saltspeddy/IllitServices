@@ -80,6 +80,29 @@
 
   --font-sans: var(--font-inter);
 }
+.bg-soft-waves {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 50% at 85% 0%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%),
+    radial-gradient(50% 45% at 100% 100%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%),
+    radial-gradient(40% 40% at 0% 100%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
+    var(--background);
+}
+
+/* the big curved swoosh in the top right */
+.bg-soft-waves::before {
+  content: "";
+  position: absolute;
+  top: -25%;
+  right: -15%;
+  width: 70%;
+  height: 90%;
+  border-radius: 50%;
+  transform: rotate(-20deg);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 10%, transparent), transparent 60%);
+  pointer-events: none;
+}
 
 body {
   background: var(--background);

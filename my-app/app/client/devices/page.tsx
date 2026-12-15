@@ -47,6 +47,8 @@ export default function DevicesPage() {
   }
 
   return (
+    <div className="bg-soft-waves min-h-screen">
+  <div className="relative"> 
     <main className="mx-auto max-w-3xl px-6 py-8">
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-2xl font-bold">My devices</h1>
@@ -90,5 +92,7 @@ export default function DevicesPage() {
         </ul>
       )}
     </main>
+    </div>
+    </div>
   );
 }

@@ -118,6 +118,8 @@ export default function SchedulePage() {
   }
 
   return (
+    <div className="bg-soft-waves min-h-screen">
+  <div className="relative">
     <main className="mx-auto max-w-3xl px-6 py-8">
       <h1 className="text-2xl font-bold">Schedule a repair</h1>
       <p className="mt-1 text-sm text-muted">
@@ -277,5 +279,7 @@ export default function SchedulePage() {
         </section>
       )}
     </main>
+    </div>
+    </div>
   );
 }

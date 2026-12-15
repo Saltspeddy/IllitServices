@@ -44,6 +44,8 @@ function Field({
 
 export default function RegisterDevicePage() {
   return (
+    <div className="bg-soft-waves min-h-screen">
+  <div className="relative"> 
     <main className="px-7 py-6">
       <h1 className="text-2xl font-bold">Register a device</h1>
       <p className="mt-0.5 text-sm text-muted">Fill this in when a client brings a device to the service.</p>
@@ -252,5 +254,7 @@ export default function RegisterDevicePage() {
         </aside>
       </div>
     </main>
+    </div>
+    </div>
   );
 }

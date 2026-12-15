@@ -128,6 +128,8 @@ export default function PaymentPage() {
   };
 
   return (
+    <div className="bg-soft-waves min-h-screen">
+  <div className="relative"> {/* your content sits above the ::before layer */}
     <div className="mx-auto w-full max-w-[640px] px-4 py-6 text-[15px] sm:px-8 sm:py-10">
       <h1 className="text-2xl font-bold tracking-tight">Payment</h1>
       <p className="mb-6 mt-1.5 text-muted">iPhone 13 · Screen replacement · Repair #1042</p>
@@ -419,6 +421,8 @@ export default function PaymentPage() {
         </section>
       )}
     </div>
+  </div>
+</div>
   );
 }
 

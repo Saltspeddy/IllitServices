@@ -28,6 +28,8 @@ export default function InventoryPage() {
   const lowCount = ITEMS.filter((i) => i.quantity <= LOW_STOCK_AT).length;
 
   return (
+  <div className="bg-soft-waves min-h-screen">
+  <div className="relative"> {/* your content sits above the ::before layer */
     <main className="px-7 py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -156,6 +158,8 @@ export default function InventoryPage() {
           </button>
         </div>
       </section>
-    </main>
+    </main>}
+  </div>
+</div>
   );
 }
