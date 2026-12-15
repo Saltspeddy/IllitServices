@@ -15,3 +15,8 @@ activity of the service through statistics.
 Miriam - UI
 Andrada - Backend + UI
 Dragoș - Backend + Database
+
+
+## **Changes in UML**
+Client - register device -> move to Engineer => remove from Engineer the accept request;
+Client - tracker devices = devices page

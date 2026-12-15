@@ -8,10 +8,10 @@ import type { ReactNode } from "react";
 
 // Only /queue exists for now. The other links show a 404 until you build those pages.
 const LINKS = [
+  { href: "/staff/registerdevices", label: "Register devices" },
   { href: "/staff/queue", label: "My queue" },
-  { href: "/staff/requests", label: "Incoming requests" },
   { href: "/staff/messages", label: "Messages" },
-  { href: "/staff/refurbishing", label: "Refurbishing" },
+  // { href: "/staff/refurbishing", label: "Refurbishing" },
 ];
 
 export default function EngineerLayout({ children }: { children: ReactNode }) {
