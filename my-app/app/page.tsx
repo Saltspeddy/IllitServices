@@ -108,7 +108,15 @@ export default function StartPage() {
       <div className="mx-auto grid min-h-screen max-w-6xl items-center gap-12 px-6 py-10 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
         {/* Left: what the product does */}
         <section>
-          <div className="text-lg font-bold tracking-tight">Illit Services</div>
+          <div className="inline-flex items-center gap-[5px] whitespace-nowrap font-[Arial] text-[30px] tracking-[-1px]">
+      <span className="font-extrabold text-foreground">
+        Illit
+      </span>
+
+      <span className="font-medium text-accent">
+        Services
+      </span>
+    </div>
 
           <h1 className="mt-10 max-w-lg text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
             Know exactly where your device is in the repair queue.
