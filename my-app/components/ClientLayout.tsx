@@ -6,10 +6,8 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import NotificationBell from "@/components/NotificationBell";
 
-// Pages for Schedule, Chat and Shop do not exist yet, so those links show a 404 until you build them.
 const LINKS = [
   { href: "/client/devices", label: "Devices" },
-  { href: "/client/schedule", label: "Schedule" },
   { href: "/client/chat", label: "Chat" },
   { href: "/client/shop", label: "Shop" },
   { href: "/client/payment", label: "Payment" },
