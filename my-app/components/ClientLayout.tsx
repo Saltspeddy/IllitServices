@@ -11,6 +11,7 @@ const LINKS = [
   { href: "/client/schedule", label: "Schedule" },
   { href: "/client/chat", label: "Chat" },
   { href: "/client/shop", label: "Shop" },
+  { href: "/client/payment", label: "Payment" },
 ];
 
 export default function ClientLayout({ children }: { children: ReactNode }) {

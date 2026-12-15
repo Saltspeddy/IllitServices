@@ -11,7 +11,7 @@ const LINKS = [
   { href: "/staff/registerdevices", label: "Register devices" },
   { href: "/staff/queue", label: "My queue" },
   { href: "/staff/messages", label: "Messages" },
-  { href: "/staff/refurbishing", label: "Refurbishing" },
+  // { href: "/staff/refurbishing", label: "Refurbishing" },
 ];
 
 export default function EngineerLayout({ children }: { children: ReactNode }) {
