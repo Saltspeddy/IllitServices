@@ -31,6 +31,7 @@ function Field({ //what does a label of field has
 }) {
   return (
     //label is flexbox container, children verically, an gap between label and field
+  
     <div className="flex flex-col gap-1.5"> 
       <label htmlFor={id} className="text-medium font-sm text-foreground">
         {label}
@@ -101,7 +102,9 @@ export default function StartPage() {
   }
 
   return (
-    <main className="min-h-screen bg-background text-foreground">
+    <div className="bg-soft-waves min-h-screen">
+    <div className="relative">
+    <main className="min-h-screen text-foreground">
       <div className="mx-auto grid min-h-screen max-w-6xl items-center gap-12 px-6 py-10 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
         {/* Left: what the product does */}
         <section>
@@ -242,5 +245,7 @@ export default function StartPage() {
         </section>
       </div>
     </main>
+    </div>
+    </div>
   );
 }
