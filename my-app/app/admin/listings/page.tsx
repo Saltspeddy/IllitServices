@@ -24,7 +24,7 @@ const LISTINGS: Listing[] = [
   {
     id: "l2",
     title: "Refurbished iPad 7th gen",
-    condition: "Good",
+    condition: "Slightly used",
     price: "890 RON",
     description: "32 GB, screen replaced, battery at 92 percent. Charger included.",
     status: "Published",
@@ -32,7 +32,7 @@ const LISTINGS: Listing[] = [
   {
     id: "l3",
     title: "Dell Latitude 5490",
-    condition: "Good",
+    condition: "Slightly used",
     price: "1,200 RON",
     description: "Reserved by a client, waiting for payment.",
     status: "Reserved",
@@ -40,7 +40,7 @@ const LISTINGS: Listing[] = [
   {
     id: "l4",
     title: "Samsung Galaxy S9",
-    condition: "Fair",
+    condition: "Used",
     price: "520 RON",
     description: "Small scratches on the frame. Still being tested before it goes online.",
     status: "Draft",
@@ -160,8 +160,9 @@ export default function ListingsPage() {
                 <label htmlFor="listing-condition" className="text-sm font-medium">Condition</label>
                 <select id="listing-condition" className={fieldClass}>
                   <option>Like new</option>
-                  <option>Good</option>
-                  <option>Fair</option>
+                  <option>Slightly used</option>
+                  <option>Used</option>
+                  <option>For parts</option>
                 </select>
               </div>
               <div className="flex flex-col gap-1.5">
