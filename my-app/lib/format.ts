@@ -25,3 +25,12 @@ export function formatDays(days: number | null | undefined): string {
   if (days === null || days === undefined) return "-";
   return `${days.toFixed(1)} days`;
 }
+
+
+// A date-time from the database becomes "Mon 15 Dec, 10:30" (used under chat messages).
+export function formatDateTime(value: string): string {
+  const date = new Date(value);
+  const day = date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  const time = date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  return `${day}, ${time}`;
+}

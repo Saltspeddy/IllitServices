@@ -5,7 +5,6 @@ import StatusBadge from "@/components/StatusBadge";
 import StatusSelect from "@/components/StatusSelect";
 import { getQueue, type EngineerDevice } from "@/lib/requests";
 import { type Status } from "@/lib/devices";
-import { formatSlot } from "@/lib/schedule";
 
 // Main workflow columns (excluding "Waiting for parts" which gets special treatment)
 const MAIN_COLUMNS: Status[] = ["Received", "Diagnosed", "In repair", "Ready for pickup"];
@@ -116,10 +115,9 @@ export default function QueuePage() {
                       <div className="mt-1 truncate text-xs text-muted">{device.problem}</div>
                     )}
 
-                    {/* Client + drop-off on one line */}
+                    {/* Client */}
                     <div className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted">
                       {device.client?.full_name && <span>{device.client.full_name}</span>}
-                      {device.slot_start && <span>{formatSlot(device.slot_start)}</span>}
                     </div>
 
                     {/* Status selector dropdown */}
@@ -186,10 +184,9 @@ export default function QueuePage() {
                   <div className="mt-1 truncate text-xs text-muted">{device.problem}</div>
                 )}
 
-                {/* Client + drop-off on one line */}
+                {/* Client */}
                 <div className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted">
                   {device.client?.full_name && <span>{device.client.full_name}</span>}
-                  {device.slot_start && <span>{formatSlot(device.slot_start)}</span>}
                 </div>
 
                 {/* Status selector dropdown */}

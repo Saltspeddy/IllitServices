@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { getMessages, getMyUserId, sendMessage, subscribeToMessages, type Message } from "@/lib/chat";
-import { formatSlot } from "@/lib/schedule";
+import { formatDateTime } from "@/lib/format";
 import { errorMessage } from "@/lib/errors";
 
 export default function ChatPanel({ deviceId, otherName }: { deviceId: string; otherName: string }) {
@@ -83,7 +83,7 @@ export default function ChatPanel({ deviceId, otherName }: { deviceId: string; o
                   {m.body}
                 </div>
                 <div className="mt-1 text-xs text-muted">
-                  {mine ? "You" : otherName} · {formatSlot(m.created_at)}
+                  {mine ? "You" : otherName} · {formatDateTime(m.created_at)}
                 </div>
               </li>
             );

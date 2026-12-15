@@ -122,7 +122,7 @@ export default function StartPage() {
             Know exactly where your device is in the repair queue.
           </h1>
           <p className="mt-5 max-w-md text-base leading-relaxed text-muted">
-            Book a slot, follow every step of the repair, chat with your engineer and pay online
+            Follow every step of the repair, chat with your engineer and pay online
             once your device is ready.
           </p>
 
@@ -197,7 +197,7 @@ export default function StartPage() {
             <p className="mt-1 text-sm text-muted">
               {mode === "login"
                 ? "Log in to see your devices and repair queue."
-                : "Create an account to book and track your repairs."}
+                : "Create an account to track your repairs."}
             </p>
 
             <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">

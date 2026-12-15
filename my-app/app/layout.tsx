@@ -10,7 +10,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 // Sets the browser tab title and the description search engines show.
 export const metadata: Metadata = {
   title: "Illit Services | Electronics repair",
-  description: "Book a repair slot, track your device and pay online.",
+  description: "Track your device repair, chat with your engineer and pay online.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
