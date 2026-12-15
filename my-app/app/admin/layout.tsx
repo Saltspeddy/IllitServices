@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import RequireRole from "@/components/RequireRole";
 
 // /admin/listings (refurbished devices for sale) is not built yet, so that link shows a 404 for now.
 const LINKS = [
@@ -15,7 +16,9 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? "";
   const isActive = (href: string) => pathname.startsWith(href);
 
+  // RequireRole sends every non-admin to their own home page (and signed-out visitors to "/").
   return (
+    <RequireRole role="admin">
     <div className="min-h-screen bg-background text-foreground md:flex">
       {/* Desktop: sidebar */}
       <aside className="hidden w-56 shrink-0 border-r border-border bg-surface p-4 md:block">
@@ -63,5 +66,6 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         ))}
       </nav>
     </div>
+    </RequireRole>
   );
 }

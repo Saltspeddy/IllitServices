@@ -4,9 +4,16 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 
-type Role = "client" | "engineer";
-const HOME: Record<Role, string> = { client: "/client/devices", engineer: "/staff/queue" };
+type Role = "client" | "engineer" | "admin";
 
+// Where each role lands. Anyone who opens another role's area is sent here.
+const HOME: Record<Role, string> = {
+  client: "/client/devices",
+  engineer: "/staff/queue",
+  admin: "/admin/statistics",
+};
+
+// This guard is only a convenience for the user. RLS in the database is the real security.
 export default function RequireRole({ role, children }: { role: Role; children: ReactNode }) {
   const router = useRouter();
   const [allowed, setAllowed] = useState(false);
@@ -27,7 +34,9 @@ export default function RequireRole({ role, children }: { role: Role; children: 
         .eq("id", user.id)
         .single();
 
-      const actual: Role = profile?.role === "engineer" ? "engineer" : "client";
+      // Work out the real role explicitly: anything that is not admin or engineer is a client.
+      const actual: Role =
+        profile?.role === "admin" ? "admin" : profile?.role === "engineer" ? "engineer" : "client";
 
       if (actual !== role) router.replace(HOME[actual]);
       else if (!cancelled) setAllowed(true);
@@ -37,5 +46,14 @@ export default function RequireRole({ role, children }: { role: Role; children: 
     return () => { cancelled = true; };
   }, [role, router]);
 
-  return allowed ? <>{children}</> : null;
+  // While we check (or while we redirect), show a small message instead of a blank page.
+  if (!allowed) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <p role="status" className="text-sm text-muted">Loading...</p>
+      </div>
+    );
+  }
+
+  return <>{children}</>;
 }

@@ -7,10 +7,12 @@ import {
   cancelReservation,
   formatPrice,
   getListing,
+  allPictureUrls,
   payForListing,
   reserveListing,
-  type Listing,
+  type ListingDetail,
 } from "@/lib/shop";
+import PictureCarousel from "@/components/PictureCarousel";
 import { errorMessage } from "@/lib/errors";
 
 const primaryButton =
@@ -26,7 +28,7 @@ const secondaryButton =
 export default function ListingPage() {
   const { id } = useParams<{ id: string }>();
 
-  const [listing, setListing] = useState<Listing | null>(null);
+  const [listing, setListing] = useState<ListingDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState(false); // true while Reserve/Pay/Cancel is running
   const [error, setError] = useState("");
@@ -90,21 +92,10 @@ export default function ListingPage() {
       </Link>
 
       <div className="mt-4 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-        {listing.picture_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={listing.picture_url}
-            alt={listing.title}
-            className="aspect-[4/3] w-full rounded-2xl border border-border object-cover"
-          />
-        ) : (
-          <div
-            aria-hidden="true"
-            className="flex aspect-[4/3] items-center justify-center rounded-2xl border border-border bg-border/40 text-muted"
-          >
-            No picture
-          </div>
-        )}
+        {/* All the pictures, with arrows and dots. Without pictures it shows the gray placeholder. */}
+        <div className="h-fit overflow-hidden rounded-2xl border border-border">
+          <PictureCarousel pictures={allPictureUrls(listing)} alt={listing.title} />
+        </div>
 
         <section className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-6">
           <div>

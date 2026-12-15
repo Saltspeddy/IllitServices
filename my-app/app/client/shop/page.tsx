@@ -6,6 +6,7 @@ import ProductCard from "@/components/ProductCard";
 import {
   CATEGORIES,
   CONDITIONS,
+  allPictureUrls,
   formatPrice,
   getMyListings,
   getShopListings,
@@ -234,7 +235,7 @@ export default function ShopPage() {
                   price={formatPrice(l.price)}
                   category={l.category}
                   condition={l.condition}
-                  image={l.picture_url ?? undefined}
+                  images={allPictureUrls(l)}
                   href={`/client/shop/${l.id}`}
                 />
               </li>
