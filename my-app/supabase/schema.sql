@@ -268,3 +268,66 @@ select l.id, l.title, 'Refurbished device', 1, l.price, 0
 from public.listings l
 where l.status in ('Draft', 'Published')
 on conflict (listing_id) do nothing;
+
+-- =====================================================================
+-- ADMIN: MAKE SOMEONE AN ENGINEER, OR A CLIENT AGAIN  (admin_set_role)
+-- Used by the "Add engineer" button and the "Remove" action on the admin statistics page.
+-- Only run this if you do not have the original admin_set_role. The two have the same name and
+-- arguments, so whichever you run last is the one that stays.
+-- Run once in Supabase: SQL Editor -> paste -> Run. Safe to re-run.
+-- =====================================================================
+create or replace function public.admin_set_role(target uuid, new_role text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  old_role text;
+begin
+  -- 1. Only the admin may change roles.
+  if not public.is_admin(auth.uid()) then
+    raise exception 'Only the admin can change roles.';
+  end if;
+
+  -- 2. The admin can only choose these two roles.
+  if new_role not in ('client', 'engineer') then
+    raise exception 'The role must be client or engineer.';
+  end if;
+
+  select role into old_role from public.profiles where id = target;
+  if not found then
+    raise exception 'This account does not exist.';
+  end if;
+
+  -- 3. The admin account itself is never changed here.
+  if old_role = 'admin' then
+    raise exception 'The admin account cannot be changed.';
+  end if;
+
+  -- Nothing to do if the person already has that role.
+  if old_role = new_role then
+    return;
+  end if;
+
+  -- 4. An engineer with devices that are not finished yet cannot become a client.
+  --    ("not finished" is the same rule the statistics page uses for "Open now": completed_at is empty.)
+  if old_role = 'engineer' and new_role = 'client' then
+    if exists (
+      select 1 from public.devices
+      where engineer_id = target and completed_at is null
+    ) then
+      raise exception 'Reassign this engineer''s active devices first.';
+    end if;
+  end if;
+
+  update public.profiles set role = new_role where id = target;
+end;
+$$;
+
+-- Only logged-in users can call it (and the function itself checks that the caller is the admin).
+revoke all on function public.admin_set_role(uuid, text) from public, anon;
+grant execute on function public.admin_set_role(uuid, text) to authenticated;
+
+-- Tell the Supabase API about the new function straight away.
+notify pgrst, 'reload schema';

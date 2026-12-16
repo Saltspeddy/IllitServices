@@ -5,6 +5,8 @@ import StatCard from "@/components/stats/StatCard";
 import MonthlyBarChart from "@/components/stats/MonthlyBarChart";
 import RankedBars from "@/components/stats/RankedBars";
 import EngineerTable from "@/components/stats/EngineerTable";
+import AddEngineerDialog from "@/components/admin/AddEngineerDialog";
+import { setUserRole } from "@/lib/admin";
 import { getStatistics, type Statistics } from "@/lib/statistics";
 import { formatDays, formatRON } from "@/lib/format";
 import { errorMessage } from "@/lib/errors";
@@ -41,6 +43,19 @@ export default function StatisticsPage() {
     setError(null);
     setLoading(true);
     setReloadKey((k) => k + 1);
+  }
+
+  // Load the numbers again after the engineers changed. The page stays visible meanwhile,
+  // and the new numbers replace the old ones when they arrive.
+  function reload() {
+    setReloadKey((k) => k + 1);
+  }
+
+  // The Remove button of the engineer table. If the database refuses (for example because the engineer
+  // still has active devices), setUserRole throws and the table shows the database's message.
+  async function handleRemoveEngineer(engineerId: string) {
+    await setUserRole(engineerId, "client");
+    reload();
   }
 
   return (
@@ -86,7 +101,12 @@ export default function StatisticsPage() {
 
               <div className="mt-3.5 grid gap-3.5 lg:grid-cols-[1fr_2fr]">
                 <RankedBars title="Most common failures" items={stats.by_issue} />
-                <EngineerTable title="Engineer activity" engineers={stats.engineers} />
+                <EngineerTable
+                  title="Engineer activity"
+                  engineers={stats.engineers}
+                  action={<AddEngineerDialog onChanged={reload} />}
+                  onRemove={handleRemoveEngineer}
+                />
               </div>
             </>
           )}
