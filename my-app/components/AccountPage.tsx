@@ -5,7 +5,7 @@ import { supabase } from "@/lib/supabase";
 import { getDevices } from "@/lib/devices";
 import AccountView, { type Detail, type SummaryItem } from "@/components/AccountView";
 
-type Role = "client" | "staff";
+type Role = "client" | "staff" | "admin";
 type Loaded = { name: string; details: Detail[]; summary: SummaryItem[] };
 
 // Read only: nothing is saved or changed here.
@@ -50,6 +50,10 @@ async function loadSummary(role: Role): Promise<SummaryItem[]> {
     ];
   }
 
+  if (role === "admin") {
+    return [];
+  }
+
   return [
     { label: "Open repairs", value: String(devices.length - ready), href: "/staff/queue" },
     { label: "Ready for pickup", value: String(ready), href: "/staff/queue" },
@@ -92,7 +96,7 @@ export default function AccountPage({ role }: { role: Role }) {
   return (
     <AccountView
       name={data.name}
-      roleLabel={role === "client" ? "Client" : "Engineer"}
+      roleLabel={role === "client" ? "Client" : role === "admin" ? "Admin" : "Engineer"}
       details={data.details}
       summaryTitle={role === "client" ? "Your repairs" : "Your work"}
       summary={data.summary}
