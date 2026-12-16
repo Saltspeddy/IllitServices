@@ -1,0 +1,54 @@
+[1mdiff --git a/my-app/app/client/schedule/page.tsx b/my-app/app/client/schedule/page.tsx[m
+[1mindex 07c3a77..525c8ea 100644[m
+[1m--- a/my-app/app/client/schedule/page.tsx[m
+[1m+++ b/my-app/app/client/schedule/page.tsx[m
+[36m@@ -118,9 +118,8 @@[m [mexport default function SchedulePage() {[m
+   }[m
+ [m
+   return ([m
+[31m-    <div className="bg-soft-waves min-h-screen">[m
+[31m-  <div className="relative">[m
+[31m-    <main className="mx-auto max-w-3xl px-6 py-8">[m
+[32m+[m[32m    <div className="bg-soft-waves relative h-dvh overflow-hidden">[m
+[32m+[m[32m    <main className="relative h-full overflow-y-auto px-7 py-6">[m
+       <h1 className="text-2xl font-bold">Schedule a repair</h1>[m
+       <p className="mt-1 text-sm text-muted">[m
+         Pick a device, a day and a time to bring it to the service.[m
+[36m@@ -280,6 +279,5 @@[m [mexport default function SchedulePage() {[m
+       )}[m
+     </main>[m
+     </div>[m
+[31m-    </div>[m
+   );[m
+ }[m
+[1mdiff --git a/my-app/app/page.tsx b/my-app/app/page.tsx[m
+[1mindex 646c1d9..53abd88 100644[m
+[1m--- a/my-app/app/page.tsx[m
+[1m+++ b/my-app/app/page.tsx[m
+[36m@@ -108,20 +108,15 @@[m [mexport default function StartPage() {[m
+       <div className="mx-auto grid min-h-screen max-w-6xl items-center gap-12 px-6 py-10 lg:grid-cols-[1.1fr_1fr] lg:gap-20">[m
+         {/* Left: what the product does */}[m
+         <section>[m
+[31m-          <div className="inline-flex items-center gap-[5px] whitespace-nowrap font-[Arial] text-[30px] tracking-[-1px]">[m
+[31m-      <span className="font-extrabold text-foreground">[m
+[31m-        Illit[m
+[31m-      </span>[m
+[31m-[m
+[31m-      <span className="font-medium text-accent">[m
+[31m-        Services[m
+[31m-      </span>[m
+[31m-    </div>[m
+[32m+[m[32m          <div className="inline-flex items-center gap-[5px] whitespace-nowrap font-[Arial] text-[22px] tracking-[-1px] sm:text-[30px]">[m
+[32m+[m[32m            <span className="font-extrabold text-foreground">Illit</span>[m
+[32m+[m[32m            <span className="font-medium text-accent">Services</span>[m
+[32m+[m[32m          </div>[m
+ [m
+[31m-          <h1 className="mt-10 max-w-lg text-4xl font-bold leading-tight tracking-tight sm:text-5xl">[m
+[32m+[m[32m          <h1 className="mt-6 max-w-lg text-2xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">[m
+             Know exactly where your device is in the repair queue.[m
+           </h1>[m
+[31m-          <p className="mt-5 max-w-md text-base leading-relaxed text-muted">[m
+[32m+[m[32m          <p className="mt-4 max-w-md text-sm leading-relaxed text-muted sm:text-base">[m
+             Book a slot, follow every step of the repair, chat with your engineer and pay online[m
+             once your device is ready.[m
+           </p>[m

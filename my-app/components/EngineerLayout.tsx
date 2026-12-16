@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/staff/queue", label: "My queue" },
   { href: "/staff/messages", label: "Chat" },
   // { href: "/staff/refurbishing", label: "Refurbishing" },
+  { href: "/staff/account", label: "Account" }
 ];
 
 export default function EngineerLayout({ children }: { children: ReactNode }) {
@@ -51,9 +52,7 @@ export default function EngineerLayout({ children }: { children: ReactNode }) {
             </Link>
           ))}
         </nav>
-        <div className="mt-auto pt-4">
-          <SignOutButton />
-        </div>
+        <div className="mt-auto pt-4" />
       </aside>
 
       {/* The current page */}

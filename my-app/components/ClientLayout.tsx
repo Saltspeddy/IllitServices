@@ -11,6 +11,7 @@ const LINKS = [
   { href: "/client/chat", label: "Chat" },
   { href: "/client/shop", label: "Shop" },
   { href: "/client/payment", label: "Payment" },
+  { href: "/client/account", label: "Account" }
 ];
 
 export default function ClientLayout({ children }: { children: ReactNode }) {
@@ -50,9 +51,7 @@ export default function ClientLayout({ children }: { children: ReactNode }) {
             </Link>
           ))}
         </nav>
-        <div className="mt-auto pt-4">
-          <SignOutButton />
-        </div>
+        <div className="mt-auto pt-4" />
       </aside>
       
       {/* The current page */}
