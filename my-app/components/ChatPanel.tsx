@@ -1,9 +1,28 @@
 "use client";
 
-import { useEffect, useRef, useState, type SubmitEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type SubmitEvent } from "react";
 import { getMessages, getMyUserId, sendMessage, subscribeToMessages, type Message } from "@/lib/chat";
 import { formatDateTime } from "@/lib/format";
 import { errorMessage } from "@/lib/errors";
+
+// The box grows with the text up to this height, then it scrolls.
+const MAX_INPUT_HEIGHT = 140; // px, about 6 lines
+
+// "Today", "Yesterday" or "Mon 14 Dec": the label above each day's messages.
+function dayLabel(iso: string) {
+  const day = new Date(iso);
+  const today = new Date();
+  const yesterday = new Date();
+  yesterday.setDate(today.getDate() - 1);
+  if (day.toDateString() === today.toDateString()) return "Today";
+  if (day.toDateString() === yesterday.toDateString()) return "Yesterday";
+  return day.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+}
+
+// "10:30"
+function timeOf(iso: string) {
+  return new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+}
 
 export default function ChatPanel({ deviceId, otherName }: { deviceId: string; otherName: string }) {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -12,7 +31,8 @@ export default function ChatPanel({ deviceId, otherName }: { deviceId: string; o
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   // Adds a message to the list, unless we already have it.
   // (When I send a message, it arrives twice: once from sendMessage, once from realtime.)
@@ -35,13 +55,30 @@ export default function ChatPanel({ deviceId, otherName }: { deviceId: string; o
     load();
 
     const stopListening = subscribeToMessages(deviceId, addMessage);
-    return stopListening; 
+    return stopListening;
   }, [deviceId]);
 
-  // Every time a message is added, scroll to the newest one.
+  // Every time a message is added, scroll the message box (only the box, not the page) to the bottom.
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ block: "end" });
+    const box = scrollRef.current;
+    if (box) box.scrollTop = box.scrollHeight;
   }, [messages.length]);
+
+  // Make the box as tall as its text, up to MAX_INPUT_HEIGHT.
+  function resizeInput() {
+    const input = inputRef.current;
+    if (!input) return;
+    input.style.height = "auto";
+    input.style.height = `${Math.min(input.scrollHeight, MAX_INPUT_HEIGHT)}px`;
+  }
+
+  // Enter sends, Shift+Enter starts a new line.
+  function handleKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      e.currentTarget.form?.requestSubmit();
+    }
+  }
 
   async function handleSend(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault(); // stop the browser from reloading the page
@@ -53,43 +90,73 @@ export default function ChatPanel({ deviceId, otherName }: { deviceId: string; o
       const saved = await sendMessage(deviceId, text);
       addMessage(saved);
       setText(""); // empty the box only if the message was really saved
+      requestAnimationFrame(resizeInput); // shrink the box back after React empties it
     } catch (err) {
       setError(errorMessage(err, "Could not send the message."));
     }
     setSending(false);
+    inputRef.current?.focus();
   }
 
   return (
-    <div className="flex h-[32rem] flex-col rounded-2xl border border-border bg-surface">
-      {/* The messages */}
-      <div className="flex-1 overflow-y-auto p-4" aria-live="polite">
+    <div className="flex min-h-0 flex-1 flex-col rounded-2xl border border-border bg-surface">
+      {/* The messages: the only part of the chat that scrolls */}
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto p-4" aria-live="polite">
         {loading && <p className="text-sm text-muted">Loading messages...</p>}
 
         {!loading && messages.length === 0 && (
           <p className="text-sm text-muted">No messages yet. Say hello to {otherName}.</p>
         )}
 
-        <ul className="flex flex-col gap-3">
-          {messages.map((m) => {
+        <ul className="flex flex-col">
+          {messages.map((m, i) => {
             const mine = m.sender_id === myId;
+            const prev = messages[i - 1];
+            const newDay = !prev || dayLabel(prev.created_at) !== dayLabel(m.created_at);
+            // Messages sent by the same person within 5 minutes stick together, without repeating the name.
+            const sameGroup =
+              !newDay &&
+              prev.sender_id === m.sender_id &&
+              new Date(m.created_at).getTime() - new Date(prev.created_at).getTime() < 5 * 60 * 1000;
+            const next = messages[i + 1];
+            const lastOfGroup =
+              !next ||
+              next.sender_id !== m.sender_id ||
+              dayLabel(next.created_at) !== dayLabel(m.created_at) ||
+              new Date(next.created_at).getTime() - new Date(m.created_at).getTime() >= 5 * 60 * 1000;
+
             return (
-              <li key={m.id} className={mine ? "self-end text-right" : "self-start"}>
+              <li key={m.id} className="flex flex-col">
+                {newDay && (
+                  <div className="my-3 flex items-center gap-3 text-xs font-semibold text-muted">
+                    <span className="h-px flex-1 bg-border" />
+                    {dayLabel(m.created_at)}
+                    <span className="h-px flex-1 bg-border" />
+                  </div>
+                )}
                 <div
                   className={
-                    "max-w-xs rounded-2xl px-3 py-2 text-sm whitespace-pre-wrap sm:max-w-md " +
-                    (mine ? "bg-accent text-on-accent" : "bg-grey-tint text-foreground")
+                    (mine ? "self-end text-right" : "self-start") + (sameGroup ? " mt-1" : " mt-3")
                   }
                 >
-                  {m.body}
-                </div>
-                <div className="mt-1 text-xs text-muted">
-                  {mine ? "You" : otherName} · {formatDateTime(m.created_at)}
+                  <div
+                    className={
+                      "max-w-xs rounded-2xl px-3 py-2 text-left text-sm whitespace-pre-wrap break-words sm:max-w-md " +
+                      (mine ? "bg-accent text-on-accent" : "bg-grey-tint text-foreground")
+                    }
+                  >
+                    {m.body}
+                  </div>
+                  {lastOfGroup && (
+                    <div className="mt-1 text-xs text-muted" title={formatDateTime(m.created_at)}>
+                      {mine ? "You" : otherName} · {timeOf(m.created_at)}
+                    </div>
+                  )}
                 </div>
               </li>
             );
           })}
         </ul>
-        <div ref={bottomRef} />
       </div>
 
       {error && (
@@ -99,18 +166,24 @@ export default function ChatPanel({ deviceId, otherName }: { deviceId: string; o
       )}
 
       {/* The box to write a new message */}
-      <form onSubmit={handleSend} className="flex gap-2 border-t border-border p-3">
+      <form onSubmit={handleSend} className="flex shrink-0 items-end gap-2 border-t border-border p-3">
         <label htmlFor="message" className="sr-only">
-          Message
+          Message (Enter to send, Shift+Enter for a new line)
         </label>
-        <input
+        <textarea
           id="message"
+          ref={inputRef}
+          rows={1}
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            setText(e.target.value);
+            resizeInput();
+          }}
+          onKeyDown={handleKeyDown}
           placeholder={`Write to ${otherName}...`}
           maxLength={2000}
           autoComplete="off"
-          className="h-11 flex-1 rounded-lg border border-border bg-surface px-3 text-sm text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+          className="min-h-11 flex-1 resize-none rounded-lg border border-border bg-surface px-3 py-2.5 text-sm leading-5 text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
         />
         <button
           type="submit"
