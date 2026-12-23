@@ -7,8 +7,10 @@ import StatusBadge from "@/components/StatusBadge";
 import DevicePictures from "@/components/DevicePictures";
 import { getDevice, type Device } from "@/lib/devices";
 
-// The 4 main stages for the progress tracker (excludes "Waiting for parts")
-const TRACKER_STEPS = ["Received", "Diagnosed", "In repair", "Ready for pickup"];
+// The main stages for the progress tracker (excludes "Waiting for parts", which is shown at "In repair")
+const TRACKER_STEPS = ["Received", "Diagnosed", "In repair", "Ready for pickup", "Completed"];
+// The short words written under the dots, in the same order
+const TRACKER_LABELS = ["Received", "Diagnosed", "In repair", "Ready", "Completed"];
 
 export default function DevicePage() {
   const params = useParams();
@@ -83,6 +85,7 @@ export default function DevicePage() {
   const displayStatus = device.status === "Waiting for parts" ? "In repair" : device.status;
   const currentStepIndex = TRACKER_STEPS.indexOf(displayStatus);
   const isWaiting = device.status === "Waiting for parts";
+  const isCompleted = device.status === "Completed"; // the last dot is then filled: there is nothing left to do
 
   return (
     <main className="mx-auto max-w-2xl px-6 py-8">
@@ -107,7 +110,7 @@ export default function DevicePage() {
               <span
                 className={
                   "h-3.5 w-3.5 shrink-0 rounded-full " +
-                  (i < currentStepIndex
+                  (i < currentStepIndex || (i === currentStepIndex && isCompleted)
                     ? "bg-accent"
                     : i === currentStepIndex
                     ? "border-4 border-accent bg-surface"
@@ -127,22 +130,12 @@ export default function DevicePage() {
             </li>
           ))}
         </ol>
-        <div className="mt-2 flex justify-between text-xs text-muted">
-          <span className={currentStepIndex === 0 ? "font-semibold text-foreground" : ""}>
-            Received
-          </span>
-          <span
-            className={
-              currentStepIndex === 1 || currentStepIndex === 2
-                ? "font-semibold text-foreground"
-                : ""
-            }
-          >
-            In repair
-          </span>
-          <span className={currentStepIndex === 3 ? "font-semibold text-foreground" : ""}>
-            Ready
-          </span>
+        <div className="mt-2 flex justify-between text-xs text-muted" aria-hidden="true">
+          {TRACKER_LABELS.map((label, i) => (
+            <span key={label} className={i === currentStepIndex ? "font-semibold text-foreground" : ""}>
+              {label}
+            </span>
+          ))}
         </div>
 
         {/* Show amber "On hold" notice when waiting for parts */}

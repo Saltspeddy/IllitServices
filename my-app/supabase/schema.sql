@@ -331,3 +331,48 @@ grant execute on function public.admin_set_role(uuid, text) to authenticated;
 
 -- Tell the Supabase API about the new function straight away.
 notify pgrst, 'reload schema';
+
+-- =====================================================================
+-- DELETE THE CHATS OF COMPLETED REPAIRS AFTER 30 DAYS
+-- When a device becomes Completed, the database sets devices.closed_at and the chat is read-only.
+-- The app only SHOWS the deletion date ("This chat will be deleted on ..."): a browser cannot delete anything
+-- by itself. This section is what really deletes the messages, once a day.
+--
+-- Before you run it, look at what it will delete. This is permanent, nothing can bring the messages back:
+--   select count(*) from public.messages m join public.devices d on d.id = m.device_id
+--   where d.closed_at < now() - interval '30 days';
+--
+-- Needs the pg_cron extension. If "create extension" below fails, turn it on first in the dashboard:
+-- Database -> Extensions -> pg_cron.
+-- The 30 here must match CHAT_RETENTION_DAYS in lib/chat.ts. Change both together.
+-- Run once in Supabase: SQL Editor -> paste -> Run. Safe to re-run.
+-- =====================================================================
+
+-- 1. The function that deletes the messages. It returns how many it deleted.
+create or replace function public.delete_old_chats(retention_days int default 30)
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  removed integer;
+begin
+  delete from public.messages m
+  using public.devices d
+  where d.id = m.device_id
+    and d.closed_at is not null
+    and d.closed_at < now() - make_interval(days => retention_days);
+
+  get diagnostics removed = row_count;
+  return removed;
+end;
+$$;
+
+-- Nobody who uses the app may call it. Only the scheduled job (which runs as the database owner) does.
+revoke all on function public.delete_old_chats(int) from public, anon, authenticated;
+
+-- 2. Run it every day at 03:00 (database time, UTC). Running this again replaces the job, it does not add a second one.
+create extension if not exists pg_cron with schema pg_catalog;
+
+select cron.schedule('delete-old-chats', '0 3 * * *', $$select public.delete_old_chats(30)$$);

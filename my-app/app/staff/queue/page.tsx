@@ -5,6 +5,7 @@ import StatusBadge from "@/components/StatusBadge";
 import StatusSelect from "@/components/StatusSelect";
 import { getQueue, type EngineerDevice } from "@/lib/requests";
 import { type Status } from "@/lib/devices";
+import { formatDate } from "@/lib/format";
 
 // Main workflow columns (excluding "Waiting for parts" which gets special treatment)
 const MAIN_COLUMNS: Status[] = ["Received", "Diagnosed", "In repair", "Ready for pickup"];
@@ -33,7 +34,17 @@ export default function QueuePage() {
   // Optimistically update local state when status changes
   function handleStatusChange(deviceId: string, newStatus: Status) {
     setDevices((prev) =>
-      prev.map((d) => (d.id === deviceId ? { ...d, status: newStatus } : d))
+      prev.map((d) =>
+        d.id === deviceId
+          ? {
+              ...d,
+              status: newStatus,
+              // The database fills in closed_at when a device is completed. Until the page loads again,
+              // we use the current time, so the "Completed on" date shows right away.
+              closed_at: newStatus === "Completed" ? new Date().toISOString() : d.closed_at,
+            }
+          : d
+      )
     );
   }
 
@@ -68,6 +79,9 @@ export default function QueuePage() {
 
   // Devices waiting for parts (shown separately as "on hold")
   const waitingDevices = devices.filter((d) => d.status === "Waiting for parts");
+
+  // Finished and handed over. They cannot change any more, so they go in a closed section at the end.
+  const completedDevices = devices.filter((d) => d.status === "Completed");
 
   return (
     <div className="bg-soft-waves relative h-dvh overflow-hidden">
@@ -124,6 +138,7 @@ export default function QueuePage() {
                     <div className="mt-2">
                       <StatusSelect
                         deviceId={device.id}
+                        deviceName={device.name}
                         currentStatus={device.status}
                         onStatusChange={(newStatus) => handleStatusChange(device.id, newStatus)}
                       />
@@ -193,6 +208,7 @@ export default function QueuePage() {
                 <div className="mt-2">
                   <StatusSelect
                     deviceId={device.id}
+                        deviceName={device.name}
                     currentStatus={device.status}
                     onStatusChange={(newStatus) => handleStatusChange(device.id, newStatus)}
                   />
@@ -201,6 +217,44 @@ export default function QueuePage() {
             ))}
           </ul>
         </section>
+      )}
+
+      {/* Completed devices: closed at first, so the active board stays clean. Click the title to open it. */}
+      {completedDevices.length > 0 && (
+        <details className="group mt-6 rounded-2xl border border-border bg-surface/60 p-4">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg text-sm font-semibold uppercase text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-details-marker]:hidden">
+            <span>Completed · {completedDevices.length}</span>
+            <svg
+              className="h-4 w-4 transition-transform group-open:rotate-180"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            </svg>
+          </summary>
+
+          {/* No status dropdown here: a completed device can no longer be changed */}
+          <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {completedDevices.map((device) => (
+              <li key={device.id} className="rounded-xl border border-border bg-surface p-3 opacity-75">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="truncate text-sm font-semibold">{device.name}</div>
+                  <StatusBadge status={device.status} />
+                </div>
+                {device.problem && <div className="mt-1 truncate text-xs text-muted">{device.problem}</div>}
+                {device.client?.full_name && (
+                  <div className="mt-1 text-xs text-muted">{device.client.full_name}</div>
+                )}
+                {/* The day the device was completed */}
+                {device.closed_at && (
+                  <div className="mt-1 text-xs text-muted">Completed on {formatDate(device.closed_at)}</div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
     </main>
     </div>

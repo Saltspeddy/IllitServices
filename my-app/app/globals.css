@@ -23,6 +23,8 @@
   --waiting-border: #ffb366;
   --ready-text: #0f6b3a;
   --ready-box: #ddf5e6;
+  --completed-text: #4b5563; /* Completed badge: a muted grey, different from Received (lighter) and Ready (green) */
+  --completed-box: #dfe3ea;
 
 }
 
@@ -50,6 +52,8 @@
     --waiting-border: #8a5a2e;
     --ready-text: #7fe0a6;
     --ready-box: #12301f;
+    --completed-text: #9aa3b2;
+    --completed-box: #20252d;
     
   }
 }
@@ -77,6 +81,8 @@
   --color-waiting-border: var(--waiting-border);
   --color-ready-text: var(--ready-text);
   --color-ready-box: var(--ready-box);
+  --color-completed-text: var(--completed-text);
+  --color-completed-box: var(--completed-box);
 
   --font-sans: var(--font-inter);
 }

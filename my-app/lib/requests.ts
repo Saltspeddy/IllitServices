@@ -9,10 +9,11 @@ export type EngineerDevice = {
   status: Status;
   created_at: string;
   accepted_at: string | null;
+  closed_at: string | null; // when the device was completed (set by the database), empty until then
   client: { full_name: string | null } | null;
 };
 
-const COLUMNS = `id, name, problem, status, created_at, accepted_at,
+const COLUMNS = `id, name, problem, status, created_at, accepted_at, closed_at,
   client:profiles!devices_client_id_fkey(full_name)`;
 
 // My queue: the devices assigned to me that were accepted (registered at the counter). Oldest first.

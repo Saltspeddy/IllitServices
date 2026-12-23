@@ -1,8 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent, type SubmitEvent } from "react";
-import { getMessages, getMyUserId, sendMessage, subscribeToMessages, type Message } from "@/lib/chat";
-import { formatDateTime } from "@/lib/format";
+import {
+  chatDeletionDate,
+  getMessages,
+  getMyUserId,
+  sendMessage,
+  subscribeToMessages,
+  type Message,
+} from "@/lib/chat";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { errorMessage } from "@/lib/errors";
 
 // The box grows with the text up to this height, then it scrolls.
@@ -24,7 +31,17 @@ function timeOf(iso: string) {
   return new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 }
 
-export default function ChatPanel({ deviceId, otherName }: { deviceId: string; otherName: string }) {
+// closedAt: when the repair was completed (devices.closed_at), or null while it is still going on.
+// Once it is set, the chat is read-only: there is no box to write in, only a notice.
+export default function ChatPanel({
+  deviceId,
+  otherName,
+  closedAt = null,
+}: {
+  deviceId: string;
+  otherName: string;
+  closedAt?: string | null;
+}) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [myId, setMyId] = useState<string | null>(null);
   const [text, setText] = useState("");
@@ -105,7 +122,9 @@ export default function ChatPanel({ deviceId, otherName }: { deviceId: string; o
         {loading && <p className="text-sm text-muted">Loading messages...</p>}
 
         {!loading && messages.length === 0 && (
-          <p className="text-sm text-muted">No messages yet. Say hello to {otherName}.</p>
+          <p className="text-sm text-muted">
+            {closedAt ? "There are no messages in this chat." : `No messages yet. Say hello to ${otherName}.`}
+          </p>
         )}
 
         <ul className="flex flex-col">
@@ -165,7 +184,16 @@ export default function ChatPanel({ deviceId, otherName }: { deviceId: string; o
         </p>
       )}
 
+      {/* A completed repair: no box to write in, only this notice. (The database refuses new messages too.) */}
+      {closedAt && (
+        <p role="status" className="shrink-0 border-t border-border p-4 text-sm text-muted">
+          This repair is completed. You can no longer send messages. This chat will be deleted on{" "}
+          <span className="font-semibold text-foreground">{formatDate(chatDeletionDate(closedAt))}</span>.
+        </p>
+      )}
+
       {/* The box to write a new message */}
+      {!closedAt && (
       <form onSubmit={handleSend} className="flex shrink-0 items-end gap-2 border-t border-border p-3">
         <label htmlFor="message" className="sr-only">
           Message (Enter to send, Shift+Enter for a new line)
@@ -193,6 +221,7 @@ export default function ChatPanel({ deviceId, otherName }: { deviceId: string; o
           {sending ? "Sending..." : "Send"}
         </button>
       </form>
+      )}
     </div>
   );
 }
