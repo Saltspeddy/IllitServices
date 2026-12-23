@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import SignOutButton from "@/components/SignOutButton";
 
@@ -10,13 +11,11 @@ type AccountViewProps = {
   details: Detail[];
   summaryTitle: string;
   summary: SummaryItem[];
+  editAction?: ReactNode; // the "Edit details" button (it opens its own pop-up)
+  notices?: string[]; // short messages shown under the title, for example "Details saved"
 };
 
 const card = "rounded-2xl border border-border bg-surface p-4";
-
-const secondaryButton =
-  "inline-flex h-9 items-center justify-center rounded-lg border border-border bg-surface px-3 text-sm font-semibold " +
-  "transition-colors hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 function initials(name: string) {
   return name
@@ -28,11 +27,28 @@ function initials(name: string) {
     .toUpperCase();
 }
 
-export default function AccountView({ name, roleLabel, details, summaryTitle, summary }: AccountViewProps) {
+export default function AccountView({
+  name,
+  roleLabel,
+  details,
+  summaryTitle,
+  summary,
+  editAction,
+  notices = [],
+}: AccountViewProps) {
   return (
     <div className="bg-soft-waves relative h-dvh overflow-hidden">
     <main className="relative h-full overflow-y-auto px-7 py-6 mx-auto max-w-3xl">
       <h1 className="text-2xl font-bold">Account</h1>
+
+      {/* What just happened, for example after saving the details */}
+      {notices.length > 0 && (
+        <div role="status" className="mt-3 flex flex-col gap-1 rounded-xl border border-accent bg-accent-soft p-3 text-sm font-medium">
+          {notices.map((message) => (
+            <p key={message}>{message}</p>
+          ))}
+        </div>
+      )}
 
       {/* Who is logged in */}
       <section className={card + " mt-5 flex items-center gap-4"} aria-label="Profile">
@@ -54,9 +70,7 @@ export default function AccountView({ name, roleLabel, details, summaryTitle, su
       <section className={card + " mt-3.5"} aria-labelledby="details-title">
         <div className="flex items-center justify-between gap-3">
           <h2 id="details-title" className="text-base font-bold">Personal details</h2>
-          <button type="button" className={secondaryButton}>
-            Edit details
-          </button>
+          {editAction}
         </div>
         <dl className="mt-4 grid gap-4 sm:grid-cols-2">
           {details.map((d) => (
